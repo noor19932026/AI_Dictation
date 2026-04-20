@@ -54,6 +54,10 @@ export default function DictationPlay() {
   const progressTimerRef = useRef<NodeJS.Timeout | null>(null)
   const autoPlayTimerRef = useRef<NodeJS.Timeout | null>(null)
 
+  // 预加载音频缓存
+  const preloadedAudioRef = useRef<{ [key: number]: string }>({})
+  const isPreloadingRef = useRef<{ [key: number]: boolean }>({})
+
   // 清理音频播放器和定时器
   useEffect(() => {
     return () => {
@@ -70,30 +74,75 @@ export default function DictationPlay() {
     }
   }, [])
 
-  // 播放音频（TTS）
-  const playWord = async () => {
-    if (!currentWord) return
+  // 预加载下一个词的音频
+  const preloadNextAudio = async (currentIndex: number) => {
+    const nextIndex = currentIndex + 1
+    const nextWord = words[nextIndex]
+
+    // 检查是否还有下一个词
+    if (!nextWord) return
+
+    // 检查是否已经预加载或正在预加载
+    if (preloadedAudioRef.current[nextIndex] || isPreloadingRef.current[nextIndex]) {
+      return
+    }
+
+    console.log('预加载下一个词的音频:', nextWord.word, `索引: ${nextIndex}`)
+    isPreloadingRef.current[nextIndex] = true
 
     try {
-      setIsPlaying(true)
-      console.log('开始播放词语:', currentWord.word)
-
-      // 调用后端 TTS 接口获取音频
       const response = await Network.request({
         url: '/api/tts/generate',
         method: 'POST',
         data: {
-          text: currentWord.word
+          text: nextWord.word
         }
       })
 
-      console.log('TTS 接口响应:', response)
-
-      if (!response.data || !response.data.data || !response.data.data.audioUri) {
-        throw new Error('未获取到音频 URL')
+      if (response.data?.data?.audioUri) {
+        preloadedAudioRef.current[nextIndex] = response.data.data.audioUri
+        console.log('预加载成功:', nextWord.word)
       }
+    } catch (error) {
+      console.error('预加载音频失败:', error)
+    } finally {
+      isPreloadingRef.current[nextIndex] = false
+    }
+  }
 
-      const audioUri = response.data.data.audioUri
+  // 播放音频（TTS）
+  const playWord = async () => {
+    const currentIndex = playbackStateRef.current.currentWordIndex
+    const wordToPlay = words[currentIndex]
+    if (!wordToPlay) return
+
+    try {
+      setIsPlaying(true)
+      console.log('开始播放词语:', wordToPlay.word, `索引: ${currentIndex}`)
+
+      // 检查是否有预加载的音频
+      let audioUri = preloadedAudioRef.current[currentIndex]
+
+      if (audioUri) {
+        console.log('使用预加载的音频')
+      } else {
+        // 调用后端 TTS 接口获取音频
+        const response = await Network.request({
+          url: '/api/tts/generate',
+          method: 'POST',
+          data: {
+            text: wordToPlay.word
+          }
+        })
+
+        console.log('TTS 接口响应:', response)
+
+        if (!response.data || !response.data.data || !response.data.data.audioUri) {
+          throw new Error('未获取到音频 URL')
+        }
+
+        audioUri = response.data.data.audioUri
+      }
 
       // 创建音频播放器
       if (audioContextRef.current) {
@@ -107,6 +156,8 @@ export default function DictationPlay() {
       audio.onCanplay(() => {
         console.log('音频可以播放，开始播放')
         audio.play()
+        // 预加载下一个词的音频
+        preloadNextAudio(currentIndex)
       })
 
       // 播放进度更新
