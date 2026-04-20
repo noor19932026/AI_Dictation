@@ -25,6 +25,15 @@ export default function DictationPlay() {
   const [currentRepeat, setCurrentRepeat] = useState(0) // 当前重复次数
   const [hasAutoStarted, setHasAutoStarted] = useState(false) // 是否已经自动开始播放
 
+  // 使用 ref 来跟踪当前播放状态，避免闭包问题
+  const playbackStateRef = useRef({
+    currentRepeat: 0,
+    repeatCount: 2,
+    autoPlay: true,
+    currentWordIndex: 0,
+    wordsLength: 0
+  })
+
   // 从本地存储加载听写设置
   useEffect(() => {
     const savedSettings = Taro.getStorageSync('dictationSettings')
@@ -32,6 +41,7 @@ export default function DictationPlay() {
       console.log('读取听写设置:', savedSettings)
       setRepeatCount(savedSettings.repeatCount || 2)
       setPlayInterval(savedSettings.intervalTime || 3)
+      playbackStateRef.current.repeatCount = savedSettings.repeatCount || 2
       // autoPlay 默认为 true，不从存储读取
     }
   }, [])
@@ -109,7 +119,7 @@ export default function DictationPlay() {
 
       // 播放完成
       audio.onEnded(() => {
-        console.log('音频播放完成')
+        console.log('音频播放完成', `当前重复次数: ${playbackStateRef.current.currentRepeat}/${playbackStateRef.current.repeatCount}`)
         setIsPlaying(false)
         setProgress(100)
         if (progressTimerRef.current) {
@@ -117,18 +127,21 @@ export default function DictationPlay() {
         }
 
         // 检查是否需要重复播放
-        if (currentRepeat < repeatCount - 1) {
+        if (playbackStateRef.current.currentRepeat < playbackStateRef.current.repeatCount - 1) {
           // 重复播放当前词
-          console.log(`重复播放 (${currentRepeat + 1}/${repeatCount})`)
-          setCurrentRepeat(prev => prev + 1)
+          console.log(`重复播放 (${playbackStateRef.current.currentRepeat + 1}/${playbackStateRef.current.repeatCount})`)
+          playbackStateRef.current.currentRepeat = playbackStateRef.current.currentRepeat + 1
+          setCurrentRepeat(playbackStateRef.current.currentRepeat) // 更新状态用于显示
           setTimeout(() => {
             playWord()
           }, 1000) // 1秒后重复播放
         } else {
           // 当前词播放完成，检查是否自动播放下一个词
-          if (autoPlay && currentWordIndex < words.length - 1) {
+          if (playbackStateRef.current.autoPlay && playbackStateRef.current.currentWordIndex < playbackStateRef.current.wordsLength - 1) {
             console.log('自动播放下一个词')
-            setCurrentRepeat(0) // 重置重复次数
+            playbackStateRef.current.currentRepeat = 0 // 重置重复次数
+            playbackStateRef.current.currentWordIndex = playbackStateRef.current.currentWordIndex + 1
+            setCurrentRepeat(0)
             setCurrentWordIndex(prev => prev + 1)
             setProgress(0)
             setTimeout(() => {
@@ -301,8 +314,25 @@ export default function DictationPlay() {
 
   // 切换到下一个词时重置重复次数
   useEffect(() => {
+    playbackStateRef.current.currentRepeat = 0
+    playbackStateRef.current.currentWordIndex = currentWordIndex
     setCurrentRepeat(0)
   }, [currentWordIndex])
+
+  // 当词单长度变化时更新 ref
+  useEffect(() => {
+    playbackStateRef.current.wordsLength = words.length
+  }, [words.length])
+
+  // 当自动播放设置变化时更新 ref
+  useEffect(() => {
+    playbackStateRef.current.autoPlay = autoPlay
+  }, [autoPlay])
+
+  // 当重复次数设置变化时更新 ref
+  useEffect(() => {
+    playbackStateRef.current.repeatCount = repeatCount
+  }, [repeatCount])
 
   return (
     <View className="min-h-screen bg-gray-50 px-4 py-4">
