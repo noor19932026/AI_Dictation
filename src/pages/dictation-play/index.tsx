@@ -1,10 +1,11 @@
 import { View, Text } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Play, Pause, RotateCcw, SkipForward, Volume2, Settings } from 'lucide-react-taro'
+import { Network } from '@/network'
 
 export default function DictationPlay() {
   // 播放状态
@@ -29,40 +30,138 @@ export default function DictationPlay() {
   // 获取当前词语
   const currentWord = words[currentWordIndex]
 
+  // 音频播放器实例
+  const audioContextRef = useRef<Taro.InnerAudioContext | null>(null)
+  const progressTimerRef = useRef<NodeJS.Timeout | null>(null)
+
+  // 清理音频播放器
+  useEffect(() => {
+    return () => {
+      if (audioContextRef.current) {
+        audioContextRef.current.destroy()
+        audioContextRef.current = null
+      }
+      if (progressTimerRef.current) {
+        clearInterval(progressTimerRef.current)
+      }
+    }
+  }, [])
+
   // 播放音频（TTS）
-  const playWord = () => {
+  const playWord = async () => {
     if (!currentWord) return
 
-    // 这里应该调用后端 TTS 接口
-    console.log('播放词语:', currentWord.word, '语速:', 1.0)
-    setIsPlaying(true)
+    try {
+      setIsPlaying(true)
+      console.log('开始播放词语:', currentWord.word)
 
-    // 模拟播放进度
-    let progressValue = 0
-    const interval = setInterval(() => {
-      progressValue += 10
-      setProgress(progressValue)
-      if (progressValue >= 100) {
-        clearInterval(interval)
-        setIsPlaying(false)
+      // 调用后端 TTS 接口获取音频
+      const response = await Network.request({
+        url: '/api/tts/generate',
+        method: 'POST',
+        data: {
+          text: currentWord.word
+        }
+      })
+
+      console.log('TTS 接口响应:', response)
+
+      if (!response.data || !response.data.data || !response.data.data.audioUri) {
+        throw new Error('未获取到音频 URL')
       }
-    }, 500)
+
+      const audioUri = response.data.data.audioUri
+
+      // 创建音频播放器
+      if (audioContextRef.current) {
+        audioContextRef.current.destroy()
+      }
+
+      const audio = Taro.createInnerAudioContext()
+      audio.src = audioUri
+
+      // 播放开始
+      audio.onCanplay(() => {
+        console.log('音频可以播放，开始播放')
+        audio.play()
+      })
+
+      // 播放进度更新
+      audio.onTimeUpdate(() => {
+        if (audio.duration > 0) {
+          const progressValue = (audio.currentTime / audio.duration) * 100
+          setProgress(progressValue)
+        }
+      })
+
+      // 播放完成
+      audio.onEnded(() => {
+        console.log('音频播放完成')
+        setIsPlaying(false)
+        setProgress(100)
+        if (progressTimerRef.current) {
+          clearInterval(progressTimerRef.current)
+        }
+      })
+
+      // 播放错误
+      audio.onError((err) => {
+        console.error('音频播放错误:', err)
+        setIsPlaying(false)
+        setProgress(0)
+        Taro.showToast({
+          title: '音频播放失败',
+          icon: 'none'
+        })
+      })
+
+      audioContextRef.current = audio
+
+    } catch (error) {
+      console.error('播放词语失败:', error)
+      setIsPlaying(false)
+      setProgress(0)
+      Taro.showToast({
+        title: '播放失败，请重试',
+        icon: 'none'
+      })
+    }
   }
 
   // 暂停播放
   const pausePlay = () => {
-    setIsPlaying(false)
-    console.log('暂停播放')
+    if (audioContextRef.current) {
+      audioContextRef.current.pause()
+      setIsPlaying(false)
+      console.log('暂停播放')
+    }
   }
 
   // 重播当前词语
   const replayWord = () => {
-    setProgress(0)
-    playWord()
+    if (audioContextRef.current) {
+      audioContextRef.current.stop()
+      setProgress(0)
+      playWord()
+    } else {
+      setProgress(0)
+      playWord()
+    }
   }
 
   // 跳过当前词语
   const skipWord = () => {
+    // 停止当前播放的音频
+    if (audioContextRef.current) {
+      audioContextRef.current.stop()
+      audioContextRef.current.destroy()
+      audioContextRef.current = null
+    }
+
+    if (progressTimerRef.current) {
+      clearInterval(progressTimerRef.current)
+    }
+
     if (currentWordIndex < words.length - 1) {
       setCurrentWordIndex(currentWordIndex + 1)
       setProgress(0)

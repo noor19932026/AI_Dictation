@@ -2,9 +2,10 @@ import { Module } from '@nestjs/common';
 import { AppController } from '@/app.controller';
 import { AppService } from '@/app.service';
 import { DictationModule } from '@/dictation/dictation.module';
+import { TTSModule } from '@/tts/tts.module';
 
 @Module({
-  imports: [DictationModule],
+  imports: [DictationModule, TTSModule],
   controllers: [AppController],
   providers: [AppService],
 })
