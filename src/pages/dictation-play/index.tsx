@@ -18,14 +18,33 @@ export default function DictationPlay() {
   const [words, setWords] = useState<Array<{ word: string; pinyin: string }>>([])
   const [loading, setLoading] = useState(true)
 
+  // 听写设置
+  const [autoPlay, setAutoPlay] = useState(true) // 自动播放
+  const [repeatCount, setRepeatCount] = useState(2) // 每个词重复次数（默认2次）
+  const [playInterval, setPlayInterval] = useState(3) // 词语间隔（秒）
+  const [currentRepeat, setCurrentRepeat] = useState(0) // 当前重复次数
+  const [hasAutoStarted, setHasAutoStarted] = useState(false) // 是否已经自动开始播放
+
+  // 从本地存储加载听写设置
+  useEffect(() => {
+    const savedSettings = Taro.getStorageSync('dictationSettings')
+    if (savedSettings) {
+      console.log('读取听写设置:', savedSettings)
+      setRepeatCount(savedSettings.repeatCount || 2)
+      setPlayInterval(savedSettings.intervalTime || 3)
+      // autoPlay 默认为 true，不从存储读取
+    }
+  }, [])
+
   // 获取当前词语
   const currentWord = words[currentWordIndex]
 
   // 音频播放器实例
   const audioContextRef = useRef<Taro.InnerAudioContext | null>(null)
   const progressTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const autoPlayTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-  // 清理音频播放器
+  // 清理音频播放器和定时器
   useEffect(() => {
     return () => {
       if (audioContextRef.current) {
@@ -34,6 +53,9 @@ export default function DictationPlay() {
       }
       if (progressTimerRef.current) {
         clearInterval(progressTimerRef.current)
+      }
+      if (autoPlayTimerRef.current) {
+        clearTimeout(autoPlayTimerRef.current)
       }
     }
   }, [])
@@ -92,6 +114,27 @@ export default function DictationPlay() {
         setProgress(100)
         if (progressTimerRef.current) {
           clearInterval(progressTimerRef.current)
+        }
+
+        // 检查是否需要重复播放
+        if (currentRepeat < repeatCount - 1) {
+          // 重复播放当前词
+          console.log(`重复播放 (${currentRepeat + 1}/${repeatCount})`)
+          setCurrentRepeat(prev => prev + 1)
+          setTimeout(() => {
+            playWord()
+          }, 1000) // 1秒后重复播放
+        } else {
+          // 当前词播放完成，检查是否自动播放下一个词
+          if (autoPlay && currentWordIndex < words.length - 1) {
+            console.log('自动播放下一个词')
+            setCurrentRepeat(0) // 重置重复次数
+            setCurrentWordIndex(prev => prev + 1)
+            setProgress(0)
+            setTimeout(() => {
+              playWord()
+            }, playInterval * 1000) // 根据设置间隔后播放下一个词
+          }
         }
       })
 
@@ -245,6 +288,22 @@ export default function DictationPlay() {
     fetchWords()
   }, [router])
 
+  // 词单加载完成后，自动播放第一个词
+  useEffect(() => {
+    if (!loading && words.length > 0 && autoPlay && !hasAutoStarted) {
+      console.log('词单加载完成，自动开始播放')
+      setHasAutoStarted(true)
+      setTimeout(() => {
+        playWord()
+      }, 1000) // 延迟1秒后开始播放
+    }
+  }, [loading, words.length, autoPlay, hasAutoStarted])
+
+  // 切换到下一个词时重置重复次数
+  useEffect(() => {
+    setCurrentRepeat(0)
+  }, [currentWordIndex])
+
   return (
     <View className="min-h-screen bg-gray-50 px-4 py-4">
       {/* 顶部信息栏 */}
@@ -259,6 +318,41 @@ export default function DictationPlay() {
           <Settings size={18} color="#4A90D9" />
         </Button>
       </View>
+
+      {/* 听写设置提示 */}
+      {!loading && words.length > 0 && (
+        <View className="mb-4">
+          <View className="bg-blue-50 rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <View className="flex items-center gap-4">
+              <Button
+                variant={autoPlay ? "default" : "outline"}
+                size="sm"
+                onClick={() => setAutoPlay(!autoPlay)}
+              >
+                <Text className={`block text-xs ${autoPlay ? 'text-white' : 'text-gray-600'}`}>
+                  自动播放
+                </Text>
+              </Button>
+              <View className="flex items-center gap-2">
+                <Text className="block text-xs text-gray-600">重复</Text>
+                <Text className="block text-xs font-semibold text-gray-900">{repeatCount}次</Text>
+              </View>
+              <View className="flex items-center gap-2">
+                <Text className="block text-xs text-gray-600">间隔</Text>
+                <Text className="block text-xs font-semibold text-gray-900">{playInterval}秒</Text>
+              </View>
+            </View>
+            {currentRepeat > 0 && (
+              <View className="flex items-center gap-1">
+                <Text className="block text-xs text-gray-600">重复</Text>
+                <Text className="block text-xs font-semibold text-blue-600">
+                  {currentRepeat + 1}/{repeatCount}
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+      )}
 
       {/* 词语展示区域 */}
       <View className="flex-1 flex flex-col justify-center items-center mb-8">

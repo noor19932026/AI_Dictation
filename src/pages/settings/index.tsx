@@ -13,7 +13,7 @@ export default function Settings() {
   // 间隔时间
   const [intervalTime, setIntervalTime] = useState([3])
   // 重复次数
-  const [repeatCount, setRepeatCount] = useState([1])
+  const [repeatCount, setRepeatCount] = useState([2])
   // 乱序播放
   const [isShuffled, setIsShuffled] = useState(false)
 
@@ -64,7 +64,7 @@ export default function Settings() {
     if (savedSettings) {
       setPlaybackRate([savedSettings.playbackRate || 1.0])
       setIntervalTime([savedSettings.intervalTime || 3])
-      setRepeatCount([savedSettings.repeatCount || 1])
+      setRepeatCount([savedSettings.repeatCount || 2])
       setIsShuffled(savedSettings.isShuffled || false)
     }
   }, [])
