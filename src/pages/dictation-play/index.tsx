@@ -1,5 +1,5 @@
 import { View, Text } from '@tarojs/components'
-import Taro from '@tarojs/taro'
+import Taro, { useRouter } from '@tarojs/taro'
 import { useState, useEffect, useRef } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { Play, Pause, RotateCcw, SkipForward, Volume2, Settings } from 'lucide-r
 import { Network } from '@/network'
 
 export default function DictationPlay() {
+  const router = useRouter()
   // 播放状态
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentWordIndex, setCurrentWordIndex] = useState(0)
@@ -190,27 +191,39 @@ export default function DictationPlay() {
 
   // 页面初始化时获取参数和词单
   useEffect(() => {
-    const pages = Taro.getCurrentPages()
-    const currentPage = pages[pages.length - 1]
-    const params = (currentPage as any).options || {}
+    const params = router.params || {}
 
     console.log('听写参数:', params)
+
+    // 设置默认参数
+    const queryParams = {
+      subject: params.subject || 'chinese',
+      grade: params.grade || '1',
+      semester: params.semester || 'up',
+      unit: params.unit || '1',
+      type: params.type || 'type1',
+      version: params.version || 'pep',
+      accent: params.accent || 'us'
+    }
+
+    console.log('请求参数:', queryParams)
 
     // 从后端获取词单数据
     const fetchWords = async () => {
       try {
         setLoading(true)
-        
+
         const response = await Network.request({
           url: '/api/dictation/words',
           method: 'GET',
-          data: params
+          data: queryParams
         })
 
         console.log('词单接口响应:', response)
 
         if (response.data && response.data.data && Array.isArray(response.data.data)) {
           setWords(response.data.data)
+          console.log('设置词单:', response.data.data)
         } else {
           console.error('词单数据格式错误:', response.data)
           Taro.showToast({
@@ -230,7 +243,7 @@ export default function DictationPlay() {
     }
 
     fetchWords()
-  }, [])
+  }, [router])
 
   return (
     <View className="min-h-screen bg-gray-50 px-4 py-4">

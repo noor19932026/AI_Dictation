@@ -45,7 +45,7 @@ export default function ChineseSelect() {
 
     // 跳转到听写播放页
     Taro.navigateTo({
-      url: `/pages/dictation-play/index?subject=chinese&grade=${selectedGrade}&semester=${selectedSemester}&unit=${selectedUnit}&type=${wordType}`
+      url: `/pages/dictation-play/index?subject=chinese&grade=${selectedGrade}&semester=${selectedSemester}&unit=${selectedUnit}&type=${wordType}&version=pep`
     })
   }
 

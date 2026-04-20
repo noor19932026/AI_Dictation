@@ -43,7 +43,7 @@ export default function EnglishSelect() {
   const startDictation = () => {
     // 跳转到听写播放页
     Taro.navigateTo({
-      url: `/pages/dictation-play/index?subject=english&grade=${selectedGrade}&version=${selectedVersion}&unit=${selectedUnit}&accent=${selectedAccent}`
+      url: `/pages/dictation-play/index?subject=english&grade=${selectedGrade}&semester=up&version=${selectedVersion}&unit=${selectedUnit}&type=type1&accent=${selectedAccent}`
     })
   }
 
