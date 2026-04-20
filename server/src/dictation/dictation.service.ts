@@ -28,6 +28,7 @@ export class DictationService {
 
   /**
    * 获取语文词单
+   * 人教版一年级上册 - 真实教材内容
    */
   private getChineseWords(
     grade: number,
@@ -35,80 +36,138 @@ export class DictationService {
     unit: number,
     type: string,
   ) {
-    // Mock 数据：一年级上册
+    // Mock 数据：一年级上册 - 人教版
     // type1 = 一类字（写字表）免费
     // type2 = 二类字（识字表）会员
     if (grade === 1 && semester === 'up') {
-      // 一类字（写字表）免费
+      
+      // ========================================
+      // 写字表（一类字）免费
+      // ========================================
+      
+      // 第1单元写字表（10个字）
       if (unit === 1 && type === 'type1') {
         return [
-          { word: '一二三四', pinyin: 'yī èr sān sì', type: 'type1' },
-          { word: '五六七八', pinyin: 'wǔ liù qī bā', type: 'type1' },
-          { word: '九十', pinyin: 'jiǔ shí', type: 'type1' },
-          { word: '上下左右', pinyin: 'shàng xià zuǒ yòu', type: 'type1' },
-          { word: '东南西北', pinyin: 'dōng nán xī běi', type: 'type1' },
-          { word: '大小', pinyin: 'dà xiǎo', type: 'type1' },
-          { word: '多少', pinyin: 'duō shǎo', type: 'type1' },
-          { word: '人口', pinyin: 'rén kǒu', type: 'type1' },
-          { word: '日月', pinyin: 'rì yuè', type: 'type1' },
-          { word: '水火', pinyin: 'shuǐ huǒ', type: 'type1' },
+          { word: '一', pinyin: 'yī', type: 'type1' },
+          { word: '二', pinyin: 'èr', type: 'type1' },
+          { word: '三', pinyin: 'sān', type: 'type1' },
+          { word: '上', pinyin: 'shàng', type: 'type1' },
+          { word: '口', pinyin: 'kǒu', type: 'type1' },
+          { word: '目', pinyin: 'mù', type: 'type1' },
+          { word: '耳', pinyin: 'ěr', type: 'type1' },
+          { word: '手', pinyin: 'shǒu', type: 'type1' },
+          { word: '日', pinyin: 'rì', type: 'type1' },
+          { word: '田', pinyin: 'tián', type: 'type1' },
         ];
       }
-      // 二类字（识字表）会员
+      
+      // 第2单元写字表（10个字）
+      if (unit === 2 && type === 'type1') {
+        return [
+          { word: '十', pinyin: 'shí', type: 'type1' },
+          { word: '了', pinyin: 'le', type: 'type1' },
+          { word: '子', pinyin: 'zǐ', type: 'type1' },
+          { word: '人', pinyin: 'rén', type: 'type1' },
+          { word: '大', pinyin: 'dà', type: 'type1' },
+          { word: '月', pinyin: 'yuè', type: 'type1' },
+          { word: '水', pinyin: 'shuǐ', type: 'type1' },
+          { word: '火', pinyin: 'huǒ', type: 'type1' },
+          { word: '山', pinyin: 'shān', type: 'type1' },
+          { word: '石', pinyin: 'shí', type: 'type1' },
+        ];
+      }
+      
+      // 第3单元写字表（2个字）
+      if (unit === 3 && type === 'type1') {
+        return [
+          { word: '八', pinyin: 'bā', type: 'type1' },
+          { word: '刀', pinyin: 'dāo', type: 'type1' },
+        ];
+      }
+      
+      // 第4单元写字表（2个字）
+      if (unit === 4 && type === 'type1') {
+        return [
+          { word: '儿', pinyin: 'ér', type: 'type1' },
+          { word: '林', pinyin: 'lín', type: 'type1' },
+        ];
+      }
+
+      // ========================================
+      // 识字表（二类字）会员
+      // ========================================
+      
+      // 第1单元识字表（20个字）
       if (unit === 1 && type === 'type2') {
         return [
-          { word: '天地', pinyin: 'tiān dì', type: 'type2' },
-          { word: '上下', pinyin: 'shàng xià', type: 'type2' },
-          { word: '大小', pinyin: 'dà xiǎo', type: 'type2' },
-          { word: '多少', pinyin: 'duō shǎo', type: 'type2' },
-          { word: '日月', pinyin: 'rì yuè', type: 'type2' },
-          { word: '水火', pinyin: 'shuǐ huǒ', type: 'type2' },
-          { word: '山石', pinyin: 'shān shí', type: 'type2' },
-          { word: '田土', pinyin: 'tián tǔ', type: 'type2' },
-          { word: '人口', pinyin: 'rén kǒu', type: 'type2' },
-          { word: '手目', pinyin: 'shǒu mù', type: 'type2' },
+          { word: '天', pinyin: 'tiān', type: 'type2' },
+          { word: '地', pinyin: 'dì', type: 'type2' },
+          { word: '人', pinyin: 'rén', type: 'type2' },
+          { word: '你', pinyin: 'nǐ', type: 'type2' },
+          { word: '我', pinyin: 'wǒ', type: 'type2' },
+          { word: '他', pinyin: 'tā', type: 'type2' },
+          { word: '一', pinyin: 'yī', type: 'type2' },
+          { word: '二', pinyin: 'èr', type: 'type2' },
+          { word: '三', pinyin: 'sān', type: 'type2' },
+          { word: '四', pinyin: 'sì', type: 'type2' },
+          { word: '五', pinyin: 'wǔ', type: 'type2' },
+          { word: '上', pinyin: 'shàng', type: 'type2' },
+          { word: '下', pinyin: 'xià', type: 'type2' },
+          { word: '口', pinyin: 'kǒu', type: 'type2' },
+          { word: '目', pinyin: 'mù', type: 'type2' },
+          { word: '耳', pinyin: 'ěr', type: 'type2' },
+          { word: '手', pinyin: 'shǒu', type: 'type2' },
+          { word: '足', pinyin: 'zú', type: 'type2' },
+          { word: '站', pinyin: 'zhàn', type: 'type2' },
+          { word: '坐', pinyin: 'zuò', type: 'type2' },
         ];
       }
+      
+      // 第2单元识字表（20个字）
       if (unit === 2 && type === 'type2') {
         return [
-          { word: '春天', pinyin: 'chūn tiān', type: 'type2' },
-          { word: '风声', pinyin: 'fēng shēng', type: 'type2' },
-          { word: '雪花', pinyin: 'xuě huā', type: 'type2' },
-          { word: '飞鸟', pinyin: 'fēi niǎo', type: 'type2' },
-          { word: '虫子', pinyin: 'chóng zi', type: 'type2' },
-          { word: '鱼儿', pinyin: 'yú er', type: 'type2' },
-          { word: '花儿', pinyin: 'huā er', type: 'type2' },
-          { word: '草儿', pinyin: 'cǎo er', type: 'type2' },
-          { word: '树林', pinyin: 'shù lín', type: 'type2' },
-          { word: '河边', pinyin: 'hé biān', type: 'type2' },
+          { word: '金', pinyin: 'jīn', type: 'type2' },
+          { word: '木', pinyin: 'mù', type: 'type2' },
+          { word: '水', pinyin: 'shuǐ', type: 'type2' },
+          { word: '火', pinyin: 'huǒ', type: 'type2' },
+          { word: '山', pinyin: 'shān', type: 'type2' },
+          { word: '石', pinyin: 'shí', type: 'type2' },
+          { word: '田', pinyin: 'tián', type: 'type2' },
+          { word: '禾', pinyin: 'hé', type: 'type2' },
+          { word: '对', pinyin: 'duì', type: 'type2' },
+          { word: '云', pinyin: 'yún', type: 'type2' },
+          { word: '雨', pinyin: 'yǔ', type: 'type2' },
+          { word: '风', pinyin: 'fēng', type: 'type2' },
+          { word: '花', pinyin: 'huā', type: 'type2' },
+          { word: '鸟', pinyin: 'niǎo', type: 'type2' },
+          { word: '虫', pinyin: 'chóng', type: 'type2' },
+          { word: '六', pinyin: 'liù', type: 'type2' },
+          { word: '七', pinyin: 'qī', type: 'type2' },
+          { word: '八', pinyin: 'bā', type: 'type2' },
+          { word: '九', pinyin: 'jiǔ', type: 'type2' },
+          { word: '十', pinyin: 'shí', type: 'type2' },
         ];
       }
+      
+      // 第3单元识字表（2个字）
       if (unit === 3 && type === 'type2') {
         return [
-          { word: '家人', pinyin: 'jiā rén', type: 'type2' },
-          { word: '父母', pinyin: 'fù mǔ', type: 'type2' },
-          { word: '儿女', pinyin: 'ér nǚ', type: 'type2' },
-          { word: '爷爷', pinyin: 'yé ye', type: 'type2' },
-          { word: '奶奶', pinyin: 'nǎi nai', type: 'type2' },
-          { word: '姑姑', pinyin: 'gū gu', type: 'type2' },
-          { word: '叔叔', pinyin: 'shū shu', type: 'type2' },
-          { word: '兄弟', pinyin: 'xiōng dì', type: 'type2' },
-          { word: '姐妹', pinyin: 'jiě mèi', type: 'type2' },
-          { word: '朋友', pinyin: 'péng you', type: 'type2' },
+          { word: '爸', pinyin: 'bà', type: 'type2' },
+          { word: '妈', pinyin: 'mā', type: 'type2' },
         ];
       }
+      
+      // 第4单元识字表（8个字）
       if (unit === 4 && type === 'type2') {
         return [
-          { word: '老师', pinyin: 'lǎo shī', type: 'type2' },
-          { word: '同学', pinyin: 'tóng xué', type: 'type2' },
-          { word: '教室', pinyin: 'jiào shì', type: 'type2' },
-          { word: '书本', pinyin: 'shū běn', type: 'type2' },
-          { word: '学习', pinyin: 'xué xí', type: 'type2' },
-          { word: '认真', pinyin: 'rèn zhēn', type: 'type2' },
-          { word: '仔细', pinyin: 'zǐ xì', type: 'type2' },
-          { word: '积极', pinyin: 'jī jí', type: 'type2' },
-          { word: '举手', pinyin: 'jǔ shǒu', type: 'type2' },
-          { word: '回答', pinyin: 'huí dá', type: 'type2' },
+          { word: '春', pinyin: 'chūn', type: 'type2' },
+          { word: '夏', pinyin: 'xià', type: 'type2' },
+          { word: '秋', pinyin: 'qiū', type: 'type2' },
+          { word: '冬', pinyin: 'dōng', type: 'type2' },
+          { word: '东', pinyin: 'dōng', type: 'type2' },
+          { word: '南', pinyin: 'nán', type: 'type2' },
+          { word: '西', pinyin: 'xī', type: 'type2' },
+          { word: '北', pinyin: 'běi', type: 'type2' },
         ];
       }
     }
