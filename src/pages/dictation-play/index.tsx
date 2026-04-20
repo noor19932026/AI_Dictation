@@ -22,8 +22,13 @@ export default function DictationPlay() {
   const [autoPlay, setAutoPlay] = useState(true) // 自动播放
   const [repeatCount, setRepeatCount] = useState(2) // 每个词重复次数（默认2次）
   const [playInterval, setPlayInterval] = useState(3) // 词语间隔（秒）
+  const [repeatInterval, setRepeatInterval] = useState(1) // 重复间隔（秒）
   const [currentRepeat, setCurrentRepeat] = useState(0) // 当前重复次数
   const [hasAutoStarted, setHasAutoStarted] = useState(false) // 是否已经自动开始播放
+
+  // 预加载状态
+  const [isPreloading, setIsPreloading] = useState(false) // 是否正在预加载
+  const [preloadProgress, setPreloadProgress] = useState(0) // 预加载进度
 
   // 使用 ref 来跟踪当前播放状态，避免闭包问题
   const playbackStateRef = useRef({
@@ -31,7 +36,8 @@ export default function DictationPlay() {
     repeatCount: 2,
     autoPlay: true,
     currentWordIndex: 0,
-    wordsLength: 0
+    wordsLength: 0,
+    repeatInterval: 1
   })
 
   // 从本地存储加载听写设置
@@ -41,7 +47,9 @@ export default function DictationPlay() {
       console.log('读取听写设置:', savedSettings)
       setRepeatCount(savedSettings.repeatCount || 2)
       setPlayInterval(savedSettings.intervalTime || 3)
+      setRepeatInterval(savedSettings.repeatInterval || 1)
       playbackStateRef.current.repeatCount = savedSettings.repeatCount || 2
+      playbackStateRef.current.repeatInterval = savedSettings.repeatInterval || 1
       // autoPlay 默认为 true，不从存储读取
     }
   }, [])
@@ -57,6 +65,61 @@ export default function DictationPlay() {
   // 预加载音频缓存
   const preloadedAudioRef = useRef<{ [key: number]: string }>({})
   const isPreloadingRef = useRef<{ [key: number]: boolean }>({})
+
+  // 预加载所有音频
+  const preloadAllAudios = async () => {
+    if (words.length === 0) return
+
+    console.log('开始预加载所有音频，共', words.length, '个词')
+    setIsPreloading(true)
+    setPreloadProgress(0)
+
+    const total = words.length
+    let loadedCount = 0
+
+    // 清空之前的缓存
+    preloadedAudioRef.current = {}
+    isPreloadingRef.current = {}
+
+    try {
+      // 并发预加载所有音频
+      const promises = words.map(async (word, index) => {
+        try {
+          console.log(`预加载第 ${index + 1}/${total} 个词: ${word.word}`)
+          const response = await Network.request({
+            url: '/api/tts/generate',
+            method: 'POST',
+            data: {
+              text: word.word
+            }
+          })
+
+          if (response.data?.data?.audioUri) {
+            preloadedAudioRef.current[index] = response.data.data.audioUri
+            console.log(`预加载成功: ${word.word}`)
+          }
+
+          loadedCount++
+          setPreloadProgress(Math.floor((loadedCount / total) * 100))
+        } catch (error) {
+          console.error(`预加载失败: ${word.word}`, error)
+          loadedCount++
+          setPreloadProgress(Math.floor((loadedCount / total) * 100))
+        }
+      })
+
+      await Promise.all(promises)
+      console.log('所有音频预加载完成')
+    } catch (error) {
+      console.error('预加载音频失败:', error)
+      Taro.showToast({
+        title: '音频预加载失败',
+        icon: 'none'
+      })
+    } finally {
+      setIsPreloading(false)
+    }
+  }
 
   // 清理音频播放器和定时器
   useEffect(() => {
@@ -185,7 +248,7 @@ export default function DictationPlay() {
           setCurrentRepeat(playbackStateRef.current.currentRepeat) // 更新状态用于显示
           setTimeout(() => {
             playWord()
-          }, 1000) // 1秒后重复播放
+          }, playbackStateRef.current.repeatInterval * 1000) // 根据设置间隔后重复播放
         } else {
           // 当前词播放完成，检查是否自动播放下一个词
           if (playbackStateRef.current.autoPlay && playbackStateRef.current.currentWordIndex < playbackStateRef.current.wordsLength - 1) {
@@ -352,16 +415,24 @@ export default function DictationPlay() {
     fetchWords()
   }, [router])
 
-  // 词单加载完成后，自动播放第一个词
+  // 词单加载完成后，预加载所有音频
   useEffect(() => {
     if (!loading && words.length > 0 && autoPlay && !hasAutoStarted) {
-      console.log('词单加载完成，自动开始播放')
+      console.log('词单加载完成，开始预加载音频')
       setHasAutoStarted(true)
-      setTimeout(() => {
-        playWord()
-      }, 1000) // 延迟1秒后开始播放
+      preloadAllAudios()
     }
   }, [loading, words.length, autoPlay, hasAutoStarted])
+
+  // 预加载完成后自动播放第一个词
+  useEffect(() => {
+    if (!isPreloading && hasAutoStarted && words.length > 0 && autoPlay) {
+      console.log('音频预加载完成，自动开始播放')
+      setTimeout(() => {
+        playWord()
+      }, 500) // 延迟0.5秒后开始播放
+    }
+  }, [isPreloading, hasAutoStarted, words.length, autoPlay])
 
   // 切换到下一个词时重置重复次数
   useEffect(() => {
@@ -422,6 +493,10 @@ export default function DictationPlay() {
                 <Text className="block text-xs text-gray-600">间隔</Text>
                 <Text className="block text-xs font-semibold text-gray-900">{playInterval}秒</Text>
               </View>
+              <View className="flex items-center gap-2">
+                <Text className="block text-xs text-gray-600">重复间隔</Text>
+                <Text className="block text-xs font-semibold text-gray-900">{repeatInterval}秒</Text>
+              </View>
             </View>
             {currentRepeat > 0 && (
               <View className="flex items-center gap-1">
@@ -432,6 +507,30 @@ export default function DictationPlay() {
               </View>
             )}
           </View>
+        </View>
+      )}
+
+      {/* 预加载进度 */}
+      {isPreloading && words.length > 0 && (
+        <View className="mb-4">
+          <Card className="shadow-md">
+            <CardContent className="p-4">
+              <View className="flex flex-col gap-3">
+                <View className="flex justify-between items-center">
+                  <Text className="block text-sm font-semibold text-gray-900">
+                    预加载音频中...
+                  </Text>
+                  <Text className="block text-sm text-blue-500 font-semibold">
+                    {preloadProgress}%
+                  </Text>
+                </View>
+                <Progress value={preloadProgress} className="w-full h-2" />
+                <Text className="block text-xs text-gray-500 text-center">
+                  为流畅播放，正在预加载 {words.length} 个词语的音频
+                </Text>
+              </View>
+            </CardContent>
+          </Card>
         </View>
       )}
 

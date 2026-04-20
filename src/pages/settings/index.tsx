@@ -14,6 +14,8 @@ export default function Settings() {
   const [intervalTime, setIntervalTime] = useState([3])
   // 重复次数
   const [repeatCount, setRepeatCount] = useState([2])
+  // 重复间隔
+  const [repeatInterval, setRepeatInterval] = useState([1])
   // 乱序播放
   const [isShuffled, setIsShuffled] = useState(false)
 
@@ -23,6 +25,7 @@ export default function Settings() {
       playbackRate: playbackRate[0],
       intervalTime: intervalTime[0],
       repeatCount: repeatCount[0],
+      repeatInterval: repeatInterval[0],
       isShuffled
     }
 
@@ -46,7 +49,8 @@ export default function Settings() {
         if (res.confirm) {
           setPlaybackRate([1.0])
           setIntervalTime([3])
-          setRepeatCount([1])
+          setRepeatCount([2])
+          setRepeatInterval([1])
           setIsShuffled(false)
 
           Taro.showToast({
@@ -65,6 +69,7 @@ export default function Settings() {
       setPlaybackRate([savedSettings.playbackRate || 1.0])
       setIntervalTime([savedSettings.intervalTime || 3])
       setRepeatCount([savedSettings.repeatCount || 2])
+      setRepeatInterval([savedSettings.repeatInterval || 1])
       setIsShuffled(savedSettings.isShuffled || false)
     }
   }, [])
@@ -176,6 +181,42 @@ export default function Settings() {
             </View>
             <Text className="block text-xs text-gray-500">
               每个词语重复播放的次数
+            </Text>
+          </View>
+        </CardContent>
+      </Card>
+
+      {/* 重复间隔设置 */}
+      <Card className="mb-4">
+        <CardHeader>
+          <CardTitle className="text-base">重复间隔</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <View className="space-y-4">
+            <View className="flex justify-between items-center">
+              <View className="flex items-center gap-2">
+                <Text className="block text-sm text-gray-600">重复播放间隔</Text>
+                <Info size={14} color="#999" />
+              </View>
+              <Text className="block text-lg font-bold text-blue-500">
+                {repeatInterval[0]}秒
+              </Text>
+            </View>
+            <Slider
+              value={repeatInterval}
+              onValueChange={setRepeatInterval}
+              min={0.5}
+              max={3}
+              step={0.5}
+              className="w-full"
+            />
+            <View className="flex justify-between">
+              <Text className="block text-xs text-gray-400">0.5秒</Text>
+              <Text className="block text-xs text-gray-400">1.5秒</Text>
+              <Text className="block text-xs text-gray-400">3秒</Text>
+            </View>
+            <Text className="block text-xs text-gray-500">
+              同一个词语重复播放之间的间隔时间
             </Text>
           </View>
         </CardContent>
