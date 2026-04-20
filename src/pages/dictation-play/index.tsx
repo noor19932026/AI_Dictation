@@ -13,19 +13,9 @@ export default function DictationPlay() {
   const [currentWordIndex, setCurrentWordIndex] = useState(0)
   const [progress, setProgress] = useState(0)
 
-  // Mock 词语列表（实际应从后端获取）
-  const [words, setWords] = useState([
-    { word: '老师', pinyin: 'lǎo shī' },
-    { word: '同学', pinyin: 'tóng xué' },
-    { word: '教室', pinyin: 'jiào shì' },
-    { word: '书本', pinyin: 'shū běn' },
-    { word: '学习', pinyin: 'xué xí' },
-    { word: '认真', pinyin: 'rèn zhēn' },
-    { word: '仔细', pinyin: 'zǐ xì' },
-    { word: '积极', pinyin: 'jī jí' },
-    { word: '举手', pinyin: 'jǔ shǒu' },
-    { word: '回答', pinyin: 'huí dá' }
-  ])
+  // Mock 词语列表（初始空，从后端获取）
+  const [words, setWords] = useState<Array<{ word: string; pinyin: string }>>([])
+  const [loading, setLoading] = useState(true)
 
   // 获取当前词语
   const currentWord = words[currentWordIndex]
@@ -198,24 +188,48 @@ export default function DictationPlay() {
     })
   }
 
-  // 页面初始化时获取参数
+  // 页面初始化时获取参数和词单
   useEffect(() => {
     const pages = Taro.getCurrentPages()
     const currentPage = pages[pages.length - 1]
     const params = (currentPage as any).options || {}
 
-    if (params?.subject === 'english') {
-      // 如果是英语听写，使用英语单词
-      setWords([
-        { word: 'apple', pinyin: '苹果' },
-        { word: 'book', pinyin: '书本' },
-        { word: 'cat', pinyin: '猫' },
-        { word: 'dog', pinyin: '狗' },
-        { word: 'egg', pinyin: '鸡蛋' }
-      ])
+    console.log('听写参数:', params)
+
+    // 从后端获取词单数据
+    const fetchWords = async () => {
+      try {
+        setLoading(true)
+        
+        const response = await Network.request({
+          url: '/api/dictation/words',
+          method: 'GET',
+          data: params
+        })
+
+        console.log('词单接口响应:', response)
+
+        if (response.data && response.data.data && Array.isArray(response.data.data)) {
+          setWords(response.data.data)
+        } else {
+          console.error('词单数据格式错误:', response.data)
+          Taro.showToast({
+            title: '获取词单失败',
+            icon: 'none'
+          })
+        }
+      } catch (error) {
+        console.error('获取词单失败:', error)
+        Taro.showToast({
+          title: '获取词单失败',
+          icon: 'none'
+        })
+      } finally {
+        setLoading(false)
+      }
     }
 
-    console.log('听写参数:', params)
+    fetchWords()
   }, [])
 
   return (
@@ -235,32 +249,54 @@ export default function DictationPlay() {
 
       {/* 词语展示区域 */}
       <View className="flex-1 flex flex-col justify-center items-center mb-8">
-        <Card className="w-full max-w-md shadow-lg">
-          <CardContent className="p-8">
-            <View className="flex flex-col items-center gap-6">
-              {/* 音量图标 */}
-              <Volume2 size={48} color="#4A90D9" className="animate-pulse" />
+        {loading ? (
+          <Card className="w-full max-w-md shadow-lg">
+            <CardContent className="p-8">
+              <View className="flex flex-col items-center gap-4">
+                <Text className="block text-lg text-gray-500 text-center">
+                  加载词单中...
+                </Text>
+              </View>
+            </CardContent>
+          </Card>
+        ) : words.length === 0 ? (
+          <Card className="w-full max-w-md shadow-lg">
+            <CardContent className="p-8">
+              <View className="flex flex-col items-center gap-4">
+                <Text className="block text-lg text-gray-500 text-center">
+                  暂无词单数据
+                </Text>
+              </View>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="w-full max-w-md shadow-lg">
+            <CardContent className="p-8">
+              <View className="flex flex-col items-center gap-6">
+                {/* 音量图标 */}
+                <Volume2 size={48} color="#4A90D9" className="animate-pulse" />
 
-              {/* 当前词语 */}
-              <Text className="block text-4xl font-bold text-gray-900 text-center">
-                {currentWord?.word}
-              </Text>
+                {/* 当前词语 */}
+                <Text className="block text-4xl font-bold text-gray-900 text-center">
+                  {currentWord?.word}
+                </Text>
 
-              {/* 拼音/翻译 */}
-              <Text className="block text-xl text-gray-500 text-center">
-                {currentWord?.pinyin}
-              </Text>
+                {/* 拼音/翻译 */}
+                <Text className="block text-xl text-gray-500 text-center">
+                  {currentWord?.pinyin}
+                </Text>
 
-              {/* 播放状态 */}
-              <Text className="block text-sm text-gray-400 text-center">
-                {isPlaying ? '🔊 正在播放...' : '点击播放按钮开始听写'}
-              </Text>
+                {/* 播放状态 */}
+                <Text className="block text-sm text-gray-400 text-center">
+                  {isPlaying ? '🔊 正在播放...' : '点击播放按钮开始听写'}
+                </Text>
 
-              {/* 进度条 */}
-              <Progress value={progress} className="w-full h-2" />
-            </View>
-          </CardContent>
-        </Card>
+                {/* 进度条 */}
+                <Progress value={progress} className="w-full h-2" />
+              </View>
+            </CardContent>
+          </Card>
+        )}
       </View>
 
       {/* 播放控制按钮 */}
