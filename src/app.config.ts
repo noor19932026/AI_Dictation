@@ -1,11 +1,17 @@
 export default defineAppConfig({
   pages: [
-    'pages/index/index'
+    'pages/index/index',
+    'pages/chinese-select/index',
+    'pages/english-select/index',
+    'pages/dictation-play/index',
+    'pages/dictation-result/index',
+    'pages/settings/index'
   ],
   window: {
     backgroundTextStyle: 'light',
-    navigationBarBackgroundColor: '#fff',
-    navigationBarTitleText: 'WeChat',
-    navigationBarTextStyle: 'black'
+    navigationBarBackgroundColor: '#4A90D9',
+    navigationBarTitleText: '听写小助手',
+    navigationBarTextStyle: 'white',
+    backgroundColor: '#F7F8FA'
   }
 })

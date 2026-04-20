@@ -1,0 +1,244 @@
+import { View, Text } from '@tarojs/components'
+import Taro from '@tarojs/taro'
+import { useState, useEffect } from 'react'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
+import { Play, Pause, RotateCcw, SkipForward, Volume2, Settings } from 'lucide-react-taro'
+
+export default function DictationPlay() {
+  // 播放状态
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [currentWordIndex, setCurrentWordIndex] = useState(0)
+  const [progress, setProgress] = useState(0)
+
+  // Mock 词语列表（实际应从后端获取）
+  const [words, setWords] = useState([
+    { word: '老师', pinyin: 'lǎo shī' },
+    { word: '同学', pinyin: 'tóng xué' },
+    { word: '教室', pinyin: 'jiào shì' },
+    { word: '书本', pinyin: 'shū běn' },
+    { word: '学习', pinyin: 'xué xí' },
+    { word: '认真', pinyin: 'rèn zhēn' },
+    { word: '仔细', pinyin: 'zǐ xì' },
+    { word: '积极', pinyin: 'jī jí' },
+    { word: '举手', pinyin: 'jǔ shǒu' },
+    { word: '回答', pinyin: 'huí dá' }
+  ])
+
+  // 获取当前词语
+  const currentWord = words[currentWordIndex]
+
+  // 播放音频（TTS）
+  const playWord = () => {
+    if (!currentWord) return
+
+    // 这里应该调用后端 TTS 接口
+    console.log('播放词语:', currentWord.word, '语速:', 1.0)
+    setIsPlaying(true)
+
+    // 模拟播放进度
+    let progressValue = 0
+    const interval = setInterval(() => {
+      progressValue += 10
+      setProgress(progressValue)
+      if (progressValue >= 100) {
+        clearInterval(interval)
+        setIsPlaying(false)
+      }
+    }, 500)
+  }
+
+  // 暂停播放
+  const pausePlay = () => {
+    setIsPlaying(false)
+    console.log('暂停播放')
+  }
+
+  // 重播当前词语
+  const replayWord = () => {
+    setProgress(0)
+    playWord()
+  }
+
+  // 跳过当前词语
+  const skipWord = () => {
+    if (currentWordIndex < words.length - 1) {
+      setCurrentWordIndex(currentWordIndex + 1)
+      setProgress(0)
+      if (isPlaying) {
+        playWord()
+      }
+    } else {
+      // 听写完成，跳转到结果页
+      Taro.navigateTo({
+        url: '/pages/dictation-result/index'
+      })
+    }
+  }
+
+  // 完成听写
+  const finishDictation = () => {
+    Taro.showModal({
+      title: '确认完成',
+      content: '确定要结束听写吗？',
+      success: (res) => {
+        if (res.confirm) {
+          Taro.navigateTo({
+            url: '/pages/dictation-result/index'
+          })
+        }
+      }
+    })
+  }
+
+  // 跳转到设置页
+  const goToSettings = () => {
+    Taro.navigateTo({
+      url: '/pages/settings/index'
+    })
+  }
+
+  // 页面初始化时获取参数
+  useEffect(() => {
+    const pages = Taro.getCurrentPages()
+    const currentPage = pages[pages.length - 1]
+    const params = (currentPage as any).options || {}
+
+    if (params?.subject === 'english') {
+      // 如果是英语听写，使用英语单词
+      setWords([
+        { word: 'apple', pinyin: '苹果' },
+        { word: 'book', pinyin: '书本' },
+        { word: 'cat', pinyin: '猫' },
+        { word: 'dog', pinyin: '狗' },
+        { word: 'egg', pinyin: '鸡蛋' }
+      ])
+    }
+
+    console.log('听写参数:', params)
+  }, [])
+
+  return (
+    <View className="min-h-screen bg-gray-50 px-4 py-4">
+      {/* 顶部信息栏 */}
+      <View className="flex justify-between items-center mb-6">
+        <Button variant="ghost" size="sm" onClick={() => Taro.navigateBack()}>
+          <Text className="block text-sm text-gray-600">返回</Text>
+        </Button>
+        <Text className="block text-base font-semibold text-gray-900">
+          {currentWordIndex + 1} / {words.length}
+        </Text>
+        <Button variant="ghost" size="sm" onClick={goToSettings}>
+          <Settings size={18} color="#4A90D9" />
+        </Button>
+      </View>
+
+      {/* 词语展示区域 */}
+      <View className="flex-1 flex flex-col justify-center items-center mb-8">
+        <Card className="w-full max-w-md shadow-lg">
+          <CardContent className="p-8">
+            <View className="flex flex-col items-center gap-6">
+              {/* 音量图标 */}
+              <Volume2 size={48} color="#4A90D9" className="animate-pulse" />
+
+              {/* 当前词语 */}
+              <Text className="block text-4xl font-bold text-gray-900 text-center">
+                {currentWord?.word}
+              </Text>
+
+              {/* 拼音/翻译 */}
+              <Text className="block text-xl text-gray-500 text-center">
+                {currentWord?.pinyin}
+              </Text>
+
+              {/* 播放状态 */}
+              <Text className="block text-sm text-gray-400 text-center">
+                {isPlaying ? '🔊 正在播放...' : '点击播放按钮开始听写'}
+              </Text>
+
+              {/* 进度条 */}
+              <Progress value={progress} className="w-full h-2" />
+            </View>
+          </CardContent>
+        </Card>
+      </View>
+
+      {/* 播放控制按钮 */}
+      <View className="mb-6">
+        <View className="flex justify-center items-center gap-4">
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={replayWord}
+          >
+            <RotateCcw size={24} color="#4A90D9" />
+          </Button>
+
+          {isPlaying ? (
+            <Button
+              size="lg"
+              className="w-20 h-20 rounded-full"
+              onClick={pausePlay}
+            >
+              <Pause size={32} color="white" />
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              className="w-20 h-20 rounded-full"
+              onClick={playWord}
+            >
+              <Play size={32} color="white" />
+            </Button>
+          )}
+
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={skipWord}
+          >
+            <SkipForward size={24} color="#4A90D9" />
+          </Button>
+        </View>
+      </View>
+
+      {/* 底部设置信息 */}
+      <Card className="bg-white border border-gray-200">
+        <CardContent className="p-4">
+          <View className="flex justify-between items-center">
+            <View className="flex items-center gap-2">
+              <Text className="block text-xs text-gray-500">
+                语速: 1.0x
+              </Text>
+              <Text className="block text-xs text-gray-300">|</Text>
+              <Text className="block text-xs text-gray-500">
+                间隔: 3秒
+              </Text>
+              <Text className="block text-xs text-gray-300">|</Text>
+              <Text className="block text-xs text-gray-500">
+                重复: 1次
+              </Text>
+            </View>
+            {false && (
+              <View className="bg-blue-100 px-2 py-1 rounded">
+                <Text className="block text-xs text-blue-600">乱序</Text>
+              </View>
+            )}
+          </View>
+        </CardContent>
+      </Card>
+
+      {/* 完成听写按钮 */}
+      <View className="mt-4">
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={finishDictation}
+        >
+          <Text className="block">完成听写</Text>
+        </Button>
+      </View>
+    </View>
+  )
+}
