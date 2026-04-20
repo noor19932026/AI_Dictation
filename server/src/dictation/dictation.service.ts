@@ -36,7 +36,25 @@ export class DictationService {
     type: string,
   ) {
     // Mock 数据：一年级上册
+    // type1 = 一类字（写字表）免费
+    // type2 = 二类字（识字表）会员
     if (grade === 1 && semester === 'up') {
+      // 一类字（写字表）免费
+      if (unit === 1 && type === 'type1') {
+        return [
+          { word: '一二三四', pinyin: 'yī èr sān sì', type: 'type1' },
+          { word: '五六七八', pinyin: 'wǔ liù qī bā', type: 'type1' },
+          { word: '九十', pinyin: 'jiǔ shí', type: 'type1' },
+          { word: '上下左右', pinyin: 'shàng xià zuǒ yòu', type: 'type1' },
+          { word: '东南西北', pinyin: 'dōng nán xī běi', type: 'type1' },
+          { word: '大小', pinyin: 'dà xiǎo', type: 'type1' },
+          { word: '多少', pinyin: 'duō shǎo', type: 'type1' },
+          { word: '人口', pinyin: 'rén kǒu', type: 'type1' },
+          { word: '日月', pinyin: 'rì yuè', type: 'type1' },
+          { word: '水火', pinyin: 'shuǐ huǒ', type: 'type1' },
+        ];
+      }
+      // 二类字（识字表）会员
       if (unit === 1 && type === 'type2') {
         return [
           { word: '天地', pinyin: 'tiān dì', type: 'type2' },
@@ -91,20 +109,6 @@ export class DictationService {
           { word: '积极', pinyin: 'jī jí', type: 'type2' },
           { word: '举手', pinyin: 'jǔ shǒu', type: 'type2' },
           { word: '回答', pinyin: 'huí dá', type: 'type2' },
-        ];
-      }
-      if (unit === 1 && type === 'type1') {
-        return [
-          { word: '一二三四', pinyin: 'yī èr sān sì', type: 'type1' },
-          { word: '五六七八', pinyin: 'wǔ liù qī bā', type: 'type1' },
-          { word: '九十', pinyin: 'jiǔ shí', type: 'type1' },
-          { word: '上下左右', pinyin: 'shàng xià zuǒ yòu', type: 'type1' },
-          { word: '东南西北', pinyin: 'dōng nán xī běi', type: 'type1' },
-          { word: '大小', pinyin: 'dà xiǎo', type: 'type1' },
-          { word: '多少', pinyin: 'duō shǎo', type: 'type1' },
-          { word: '人口', pinyin: 'rén kǒu', type: 'type1' },
-          { word: '日月', pinyin: 'rì yuè', type: 'type1' },
-          { word: '水火', pinyin: 'shuǐ huǒ', type: 'type1' },
         ];
       }
     }

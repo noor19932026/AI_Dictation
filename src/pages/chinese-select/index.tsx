@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ChevronRight, Lock } from 'lucide-react-taro'
+import { ChevronRight } from 'lucide-react-taro'
 
 export default function ChineseSelect() {
   // 年级选择
@@ -35,9 +35,9 @@ export default function ChineseSelect() {
 
   // 开始听写
   const startDictation = () => {
-    if (wordType === 'type1') {
+    if (wordType === 'type2') {
       Taro.showToast({
-        title: '一类字听写需要会员',
+        title: '识字表听写需要会员',
         icon: 'none'
       })
       return
@@ -128,8 +128,8 @@ export default function ChineseSelect() {
                 要求会认读，共{selectedUnit}0个词
               </Text>
             </View>
-            <View className="bg-green-100 px-2 py-1 rounded">
-              <Text className="block text-xs text-green-600">免费</Text>
+            <View className="bg-orange-100 px-2 py-1 rounded">
+              <Text className="block text-xs text-orange-600">会员</Text>
             </View>
           </View>
 
@@ -137,19 +137,16 @@ export default function ChineseSelect() {
             className={`p-4 rounded-xl border-2 cursor-pointer flex justify-between items-center ${wordType === 'type1' ? 'border-blue-500 bg-blue-50' : 'border-gray-200'}`}
             onClick={() => setWordType('type1')}
           >
-            <View className="flex items-center gap-2">
-              <View>
-                <Text className="block text-sm font-medium text-gray-900 mb-1">
-                  一类字（写字表）
-                </Text>
-                <Text className="block text-xs text-gray-500">
-                  要求会写，共{selectedUnit}5个词
-                </Text>
-              </View>
-              <Lock size={16} color="#F56C6C" />
+            <View>
+              <Text className="block text-sm font-medium text-gray-900 mb-1">
+                一类字（写字表）
+              </Text>
+              <Text className="block text-xs text-gray-500">
+                要求会写，共{selectedUnit}5个词
+              </Text>
             </View>
-            <View className="bg-orange-100 px-2 py-1 rounded">
-              <Text className="block text-xs text-orange-600">会员</Text>
+            <View className="bg-green-100 px-2 py-1 rounded">
+              <Text className="block text-xs text-green-600">免费</Text>
             </View>
           </View>
         </CardContent>
