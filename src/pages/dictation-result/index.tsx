@@ -28,7 +28,8 @@ export default function DictationResult() {
     // 解析词语列表
     if (params.words) {
       try {
-        const wordList = JSON.parse(params.words)
+        // 使用 decodeURIComponent 解码 URL 参数
+        const wordList = JSON.parse(decodeURIComponent(params.words))
         setWords(wordList)
       } catch (error) {
         console.error('解析词单失败:', error)
