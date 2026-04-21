@@ -5,17 +5,20 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RadioGroup } from '@/components/ui/radio-group'
-import { ChevronRight } from 'lucide-react-taro'
+import { Slider } from '@/components/ui/slider'
+import { ChevronRight, Check } from 'lucide-react-taro'
 
 export default function EnglishSelect() {
   // 年级选择
   const [selectedGrade, setSelectedGrade] = useState('3')
   // 教材版本选择
   const [selectedVersion, setSelectedVersion] = useState('pep')
-  // 单元选择
-  const [selectedUnit, setSelectedUnit] = useState('1')
+  // 单元选择（多选）
+  const [selectedUnits, setSelectedUnits] = useState<string[]>(['1'])
   // 发音选择
   const [selectedAccent, setSelectedAccent] = useState('us')
+  // 听写个数
+  const [wordCount, setWordCount] = useState([10])
 
   // 年级列表（英语从三年级开始）
   const grades = [
@@ -39,11 +42,33 @@ export default function EnglishSelect() {
     label: `Unit ${i + 1}`
   }))
 
+  // 切换单元选择
+  const toggleUnit = (unitValue: string) => {
+    setSelectedUnits(prev => {
+      if (prev.includes(unitValue)) {
+        // 如果已经选中，且是最后一个，则不允许取消选择
+        if (prev.length === 1) {
+          Taro.showToast({
+            title: '至少选择一个单元',
+            icon: 'none'
+          })
+          return prev
+        }
+        return prev.filter(v => v !== unitValue)
+      } else {
+        return [...prev, unitValue]
+      }
+    })
+  }
+
   // 开始听写
   const startDictation = () => {
+    // 构建单元参数（多个单元用逗号分隔）
+    const unitsParam = selectedUnits.sort().join(',')
+
     // 跳转到听写播放页
     Taro.navigateTo({
-      url: `/pages/dictation-play/index?subject=english&grade=${selectedGrade}&semester=up&version=${selectedVersion}&unit=${selectedUnit}&type=type1&accent=${selectedAccent}`
+      url: `/pages/dictation-play/index?subject=english&grade=${selectedGrade}&semester=up&version=${selectedVersion}&units=${unitsParam}&type=type1&accent=${selectedAccent}&count=${wordCount[0]}`
     })
   }
 
@@ -96,21 +121,67 @@ export default function EnglishSelect() {
       {/* 单元选择 */}
       <Card className="mb-4">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">选择单元</CardTitle>
+          <CardTitle className="text-base">选择单元（可多选）</CardTitle>
         </CardHeader>
         <CardContent>
           <View className="grid grid-cols-3 gap-2">
-            {units.map((unit) => (
-              <View
-                key={unit.value}
-                className={`h-10 rounded-lg flex items-center justify-center cursor-pointer ${selectedUnit === unit.value ? 'bg-blue-500' : 'bg-gray-100'}`}
-                onClick={() => setSelectedUnit(unit.value)}
-              >
-                <Text className={`text-xs ${selectedUnit === unit.value ? 'text-white' : 'text-gray-700'}`}>
-                  {unit.label}
-                </Text>
-              </View>
-            ))}
+            {units.map((unit) => {
+              const isSelected = selectedUnits.includes(unit.value)
+              return (
+                <View
+                  key={unit.value}
+                  className={`h-10 rounded-lg flex items-center justify-center cursor-pointer relative ${isSelected ? 'bg-blue-500' : 'bg-gray-100'}`}
+                  onClick={() => toggleUnit(unit.value)}
+                >
+                  <Text className={`text-xs ${isSelected ? 'text-white' : 'text-gray-700'}`}>
+                    {unit.label}
+                  </Text>
+                  {isSelected && (
+                    <View className="absolute top-0 right-0 w-3 h-3">
+                      <Check size={12} color="white" />
+                    </View>
+                  )}
+                </View>
+              )
+            })}
+          </View>
+          <View className="mt-2">
+            <Text className="block text-xs text-gray-500">
+              已选择 {selectedUnits.length} 个单元
+            </Text>
+          </View>
+        </CardContent>
+      </Card>
+
+      {/* 听写个数选择 */}
+      <Card className="mb-4">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">选择听写个数</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <View className="space-y-4">
+            <View className="flex justify-between items-center">
+              <Text className="block text-sm text-gray-600">听写个数</Text>
+              <Text className="block text-lg font-bold text-blue-500">
+                {wordCount[0]}个
+              </Text>
+            </View>
+            <Slider
+              value={wordCount}
+              onValueChange={setWordCount}
+              min={5}
+              max={50}
+              step={5}
+              className="w-full"
+            />
+            <View className="flex justify-between">
+              <Text className="block text-xs text-gray-400">5个</Text>
+              <Text className="block text-xs text-gray-400">25个</Text>
+              <Text className="block text-xs text-gray-400">50个</Text>
+            </View>
+            <Text className="block text-xs text-gray-500">
+              将从所选单元的词表中随机抽取 {wordCount[0]} 个单词进行听写
+            </Text>
           </View>
         </CardContent>
       </Card>

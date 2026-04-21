@@ -365,15 +365,26 @@ export default function DictationPlay() {
 
     console.log('听写参数:', params)
 
-    // 设置默认参数
-    const queryParams = {
+    // 设置默认参数（支持多单元）
+    const queryParams: any = {
       subject: params.subject || 'chinese',
       grade: params.grade || '1',
       semester: params.semester || 'up',
-      unit: params.unit || '1',
       type: params.type || 'type1',
       version: params.version || 'pep',
       accent: params.accent || 'us'
+    }
+
+    // 优先使用 units 参数（多单元），兼容旧的 unit 参数（单单元）
+    if (params.units) {
+      queryParams.units = params.units
+    } else {
+      queryParams.unit = params.unit || '1'
+    }
+
+    // 支持听写个数参数
+    if (params.count) {
+      queryParams.count = params.count
     }
 
     console.log('请求参数:', queryParams)
