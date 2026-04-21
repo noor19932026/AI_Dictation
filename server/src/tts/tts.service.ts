@@ -24,13 +24,14 @@ export class TTSService {
       const ttsClient = new TTSClient(this.config, customHeaders);
 
       // 调用 TTS 接口生成音频
+      // 使用较慢的语速和适当的音量，使轻声发音更清晰准确
       const response = await ttsClient.synthesize({
         uid: 'dictation_user',
         text: text,
-        speaker: 'zh_female_xiaohe_uranus_bigtts', // 使用默认女声
+        speaker: 'zh_female_xiaohe_uranus_bigtts', // 使用女声
         audioFormat: 'mp3',
         sampleRate: 24000,
-        speechRate: 0, // 标准语速
+        speechRate: -2, // 放慢语速，使轻声发音更清晰准确
         loudnessRate: 0, // 标准音量
       });
 

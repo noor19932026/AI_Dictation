@@ -117,7 +117,7 @@ export class DictationService {
       if (units.includes(4) && type === 'type1') {
         allWords.push(
           { word: '儿子', pinyin: 'ér zi', type: 'type1' },
-          { word: '女儿', pinyin: 'nǚ ér', type: 'type1' },
+          { word: '女儿', pinyin: 'nǚ er', type: 'type1' },
           { word: '树林', pinyin: 'shù lín', type: 'type1' },
           { word: '林子', pinyin: 'lín zi', type: 'type1' },
           { word: '森林', pinyin: 'sēn lín', type: 'type1' },
