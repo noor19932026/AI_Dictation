@@ -25,20 +25,25 @@ export default function DictationResult() {
 
     console.log('听写结果页面参数:', params)
 
-    // 解析词语列表
-    if (params.words) {
+    // 解析词语列表（优先从本地存储读取）
+    let wordList: DictationWord[] = []
+    const storageWords = Taro.getStorageSync('dictationResultWords')
+    if (storageWords) {
+      wordList = storageWords
+      console.log('从本地存储读取词单:', wordList)
+      // 清理本地存储
+      Taro.removeStorageSync('dictationResultWords')
+    } else if (params.words) {
+      // 兼容 URL 参数传递（老版本）
       try {
         // 使用 decodeURIComponent 解码 URL 参数
-        const wordList = JSON.parse(decodeURIComponent(params.words))
-        setWords(wordList)
+        wordList = JSON.parse(decodeURIComponent(params.words))
       } catch (error) {
         console.error('解析词单失败:', error)
-        Taro.showToast({
-          title: '数据加载失败',
-          icon: 'none'
-        })
       }
     }
+
+    setWords(wordList)
 
     // 解析科目
     if (params.subject) {

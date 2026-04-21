@@ -191,13 +191,13 @@ export default function DictationPlay() {
       // 普通听写模式，跳转到结果页面
       console.log('跳转到听写结果页面，词单:', words)
 
-      // 将词单序列化为字符串
-      const wordsParam = encodeURIComponent(JSON.stringify(words))
+      // 使用本地存储传递词单数据（避免 URL 长度限制）
+      Taro.setStorageSync('dictationResultWords', words)
 
       // 延迟跳转，让用户知道播放完成
       setTimeout(() => {
         Taro.redirectTo({
-          url: `/pages/dictation-result/index?subject=${router.params?.subject || 'chinese'}&words=${wordsParam}`
+          url: `/pages/dictation-result/index?subject=${router.params?.subject || 'chinese'}`
         })
       }, 1000)
     }
