@@ -173,6 +173,36 @@ export default function DictationPlay() {
     }
   }
 
+  // 听写完成后跳转到结果页面
+  const handleDictationComplete = () => {
+    if (router.params?.mode === 'custom') {
+      // 自定义听写模式（如错词听写），直接返回首页
+      Taro.showModal({
+        title: '听写完成',
+        content: '错词听写已完成！',
+        showCancel: false,
+        success: () => {
+          Taro.reLaunch({
+            url: '/pages/index/index'
+          })
+        }
+      })
+    } else {
+      // 普通听写模式，跳转到结果页面
+      console.log('跳转到听写结果页面，词单:', words)
+
+      // 将词单序列化为字符串
+      const wordsParam = encodeURIComponent(JSON.stringify(words))
+
+      // 延迟跳转，让用户知道播放完成
+      setTimeout(() => {
+        Taro.redirectTo({
+          url: `/pages/dictation-result/index?subject=${router.params?.subject || 'chinese'}&words=${wordsParam}`
+        })
+      }, 1000)
+    }
+  }
+
   // 播放音频（TTS）
   const playWord = async () => {
     const currentIndex = playbackStateRef.current.currentWordIndex
@@ -261,6 +291,10 @@ export default function DictationPlay() {
             setTimeout(() => {
               playWord()
             }, playInterval * 1000) // 根据设置间隔后播放下一个词
+          } else {
+            // 所有词播放完成
+            console.log('听写完成')
+            handleDictationComplete()
           }
         }
       })
@@ -326,14 +360,13 @@ export default function DictationPlay() {
     if (currentWordIndex < words.length - 1) {
       setCurrentWordIndex(currentWordIndex + 1)
       setProgress(0)
+      playbackStateRef.current.currentWordIndex = currentWordIndex + 1
       if (isPlaying) {
         playWord()
       }
     } else {
-      // 听写完成，跳转到结果页
-      Taro.navigateTo({
-        url: '/pages/dictation-result/index'
-      })
+      // 听写完成
+      handleDictationComplete()
     }
   }
 
@@ -389,28 +422,44 @@ export default function DictationPlay() {
 
     console.log('请求参数:', queryParams)
 
-    // 从后端获取词单数据
+    // 从后端获取词单数据或使用自定义词单
     const fetchWords = async () => {
       try {
         setLoading(true)
 
-        const response = await Network.request({
-          url: '/api/dictation/words',
-          method: 'GET',
-          data: queryParams
-        })
-
-        console.log('词单接口响应:', response)
-
-        if (response.data && response.data.data && Array.isArray(response.data.data)) {
-          setWords(response.data.data)
-          console.log('设置词单:', response.data.data)
+        // 检查是否是自定义词单模式（如错词听写）
+        if (params.mode === 'custom' && params.words) {
+          try {
+            const customWords = JSON.parse(decodeURIComponent(params.words))
+            console.log('使用自定义词单:', customWords)
+            setWords(customWords)
+          } catch (error) {
+            console.error('解析自定义词单失败:', error)
+            Taro.showToast({
+              title: '词单加载失败',
+              icon: 'none'
+            })
+          }
         } else {
-          console.error('词单数据格式错误:', response.data)
-          Taro.showToast({
-            title: '获取词单失败',
-            icon: 'none'
+          // 从后端获取词单数据
+          const response = await Network.request({
+            url: '/api/dictation/words',
+            method: 'GET',
+            data: queryParams
           })
+
+          console.log('词单接口响应:', response)
+
+          if (response.data && response.data.data && Array.isArray(response.data.data)) {
+            setWords(response.data.data)
+            console.log('设置词单:', response.data.data)
+          } else {
+            console.error('词单数据格式错误:', response.data)
+            Taro.showToast({
+              title: '获取词单失败',
+              icon: 'none'
+            })
+          }
         }
       } catch (error) {
         console.error('获取词单失败:', error)

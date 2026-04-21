@@ -5,6 +5,7 @@ export default defineAppConfig({
     'pages/english-select/index',
     'pages/dictation-play/index',
     'pages/dictation-result/index',
+    'pages/error-book/index',
     'pages/settings/index'
   ],
   window: {

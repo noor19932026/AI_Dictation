@@ -26,6 +26,13 @@ export default function Index() {
     })
   }
 
+  // 跳转到错词本
+  const goToErrorBook = () => {
+    Taro.navigateTo({
+      url: '/pages/error-book/index'
+    })
+  }
+
   return (
     <View className="min-h-screen bg-gray-50 px-4 py-6">
       {/* 顶部标题 */}
@@ -79,14 +86,14 @@ export default function Index() {
           快捷功能
         </Text>
         <View className="flex gap-3">
-          {/* 错题本按钮 */}
+          {/* 错词本按钮 */}
           <Button
             className="flex-1 h-24 bg-white border border-gray-200 text-gray-700"
-            onClick={() => Taro.showToast({ title: '错题本功能开发中', icon: 'none' })}
+            onClick={goToErrorBook}
           >
             <View className="flex flex-col items-center gap-2">
-              <Notebook size={32} color="#4A90D9" />
-              <Text className="block text-sm">错题本</Text>
+              <Notebook size={32} color="#EF4444" />
+              <Text className="block text-sm">错词本</Text>
             </View>
           </Button>
 
