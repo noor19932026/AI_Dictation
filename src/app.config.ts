@@ -8,7 +8,8 @@ export default defineAppConfig({
     'pages/error-book/index',
     'pages/settings/index',
     'pages/history/index',
-    'pages/history-detail/index'
+    'pages/history-detail/index',
+    'pages/word-select/index'
   ],
   window: {
     backgroundTextStyle: 'light',
