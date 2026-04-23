@@ -427,14 +427,28 @@ export default function DictationPlay() {
       try {
         setLoading(true)
 
-        // 检查是否是自定义词单模式（如错词听写）
-        if (params.mode === 'custom' && params.words) {
-          try {
-            const customWords = JSON.parse(decodeURIComponent(params.words))
-            console.log('使用自定义词单:', customWords)
-            setWords(customWords)
-          } catch (error) {
-            console.error('解析自定义词单失败:', error)
+        // 检查是否是自定义词单模式（如错词听写、自选词单）
+        if (params.mode === 'custom') {
+          // 优先从本地存储读取词单
+          const storageWords = Taro.getStorageSync('dictationResultWords')
+          if (storageWords) {
+            console.log('使用本地存储的自定义词单:', storageWords)
+            setWords(storageWords)
+          } else if (params.words) {
+            // 兼容 URL 参数传递（老版本）
+            try {
+              const customWords = JSON.parse(decodeURIComponent(params.words))
+              console.log('使用 URL 参数的自定义词单:', customWords)
+              setWords(customWords)
+            } catch (error) {
+              console.error('解析自定义词单失败:', error)
+              Taro.showToast({
+                title: '词单加载失败',
+                icon: 'none'
+              })
+            }
+          } else {
+            console.error('自定义模式但未找到词单数据')
             Taro.showToast({
               title: '词单加载失败',
               icon: 'none'
