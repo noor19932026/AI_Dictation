@@ -9,7 +9,9 @@ import { Network } from '@/network'
 
 interface DictationWord {
   word: string
-  pinyin: string
+  pinyin?: string
+  translation?: string
+  accent?: string
   type?: string
 }
 
@@ -18,12 +20,16 @@ export default function WordSelectPage() {
   const [allWords, setAllWords] = useState<DictationWord[]>([])
   const [selectedWords, setSelectedWords] = useState<Set<number>>(new Set())
   const [loading, setLoading] = useState(true)
+  const [subject, setSubject] = useState('chinese')
 
   // 页面加载时获取参数和词单
   useEffect(() => {
     const params = router.params || {}
 
     console.log('词单选择参数:', params)
+
+    // 设置科目
+    setSubject(params.subject || 'chinese')
 
     // 获取所有词（不限制数量）
     fetchAllWords(params)
@@ -214,14 +220,21 @@ export default function WordSelectPage() {
                                 {word.word}
                               </Text>
                               <Text className="block text-xs text-gray-500 mt-1">
-                                {word.pinyin}
+                                {subject === 'chinese' ? word.pinyin : word.translation}
                               </Text>
                             </View>
                           </View>
-                          {word.type && (
+                          {word.type && subject === 'chinese' && (
                             <View className="bg-gray-100 rounded-full px-3 py-1">
                               <Text className="block text-xs text-gray-600 font-semibold">
                                 {getTypeName(word.type)}
+                              </Text>
+                            </View>
+                          )}
+                          {subject === 'english' && word.accent && (
+                            <View className="bg-gray-100 rounded-full px-3 py-1">
+                              <Text className="block text-xs text-gray-600 font-semibold">
+                                {word.accent === 'us' ? '美式' : '英式'}
                               </Text>
                             </View>
                           )}

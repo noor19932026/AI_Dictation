@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { Slider } from '@/components/ui/slider'
+import { Checkbox } from '@/components/ui/checkbox'
 import { ChevronRight, Check } from 'lucide-react-taro'
 
 export default function EnglishSelect() {
@@ -21,6 +22,8 @@ export default function EnglishSelect() {
   const [selectedAccent, setSelectedAccent] = useState('us')
   // 听写个数
   const [wordCount, setWordCount] = useState([10])
+  // 自选模式
+  const [isCustomMode, setIsCustomMode] = useState(false)
 
   // 年级列表（英语从三年级开始，覆盖到高三）
   const grades = [
@@ -74,10 +77,17 @@ export default function EnglishSelect() {
     // 构建单元参数（多个单元用逗号分隔）
     const unitsParam = selectedUnits.sort().join(',')
 
-    // 跳转到听写播放页
-    Taro.navigateTo({
-      url: `/pages/dictation-play/index?subject=english&grade=${selectedGrade}&semester=${selectedSemester}&version=${selectedVersion}&units=${unitsParam}&type=type1&accent=${selectedAccent}&count=${wordCount[0]}`
-    })
+    if (isCustomMode) {
+      // 自选模式：跳转到词单选择页面
+      Taro.navigateTo({
+        url: `/pages/word-select/index?subject=english&grade=${selectedGrade}&semester=${selectedSemester}&version=${selectedVersion}&units=${unitsParam}&type=type1&accent=${selectedAccent}`
+      })
+    } else {
+      // 随机模式：跳转到听写播放页
+      Taro.navigateTo({
+        url: `/pages/dictation-play/index?subject=english&grade=${selectedGrade}&semester=${selectedSemester}&version=${selectedVersion}&units=${unitsParam}&type=type1&accent=${selectedAccent}&count=${wordCount[0]}`
+      })
+    }
   }
 
   return (
@@ -180,38 +190,60 @@ export default function EnglishSelect() {
         </CardContent>
       </Card>
 
-      {/* 听写个数选择 */}
+      {/* 自选词单 */}
       <Card className="mb-4">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">选择听写个数</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <View className="space-y-4">
-            <View className="flex justify-between items-center">
-              <Text className="block text-sm text-gray-600">听写个数</Text>
-              <Text className="block text-lg font-bold text-blue-500">
-                {wordCount[0]}个
+        <CardContent className="p-4">
+          <View className="flex items-center justify-between">
+            <View>
+              <Text className="block text-sm font-medium text-gray-900 mb-1">
+                自选词单
+              </Text>
+              <Text className="block text-xs text-gray-500">
+                开启后可自主选择要听写的单词
               </Text>
             </View>
-            <Slider
-              value={wordCount}
-              onValueChange={setWordCount}
-              min={5}
-              max={50}
-              step={5}
-              className="w-full"
+            <Checkbox
+              checked={isCustomMode}
+              onCheckedChange={setIsCustomMode}
             />
-            <View className="flex justify-between">
-              <Text className="block text-xs text-gray-400">5个</Text>
-              <Text className="block text-xs text-gray-400">25个</Text>
-              <Text className="block text-xs text-gray-400">50个</Text>
-            </View>
-            <Text className="block text-xs text-gray-500">
-              将从所选单元的词表中随机抽取 {wordCount[0]} 个单词进行听写
-            </Text>
           </View>
         </CardContent>
       </Card>
+
+      {/* 听写个数选择（仅随机模式显示） */}
+      {!isCustomMode && (
+        <Card className="mb-4">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">选择听写个数</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <View className="space-y-4">
+              <View className="flex justify-between items-center">
+                <Text className="block text-sm text-gray-600">听写个数</Text>
+                <Text className="block text-lg font-bold text-blue-500">
+                  {wordCount[0]}个
+                </Text>
+              </View>
+              <Slider
+                value={wordCount}
+                onValueChange={setWordCount}
+                min={5}
+                max={50}
+                step={5}
+                className="w-full"
+              />
+              <View className="flex justify-between">
+                <Text className="block text-xs text-gray-400">5个</Text>
+                <Text className="block text-xs text-gray-400">25个</Text>
+                <Text className="block text-xs text-gray-400">50个</Text>
+              </View>
+              <Text className="block text-xs text-gray-500">
+                将从所选单元的词表中随机抽取 {wordCount[0]} 个单词进行听写
+              </Text>
+            </View>
+          </CardContent>
+        </Card>
+      )}
 
       {/* 发音选择 */}
       <Card className="mb-6">
