@@ -232,7 +232,13 @@ export default function DictationPlay() {
       console.log('跳转到听写结果页面，词单:', words)
 
       // 使用本地存储传递词单数据（避免 URL 长度限制）
-      Taro.setStorageSync('dictationResultWords', words)
+      // 给每个词添加 subject 字段，确保错词保存时分类正确
+      const wordsWithSubject = words.map(word => ({
+        ...word,
+        subject: currentSubject
+      }))
+      Taro.setStorageSync('dictationResultWords', wordsWithSubject)
+      console.log('保存词单（带subject）:', wordsWithSubject)
 
       // 延迟跳转，让用户知道播放完成
       addTimer(setTimeout(() => {
@@ -424,8 +430,13 @@ export default function DictationPlay() {
       content: '确定要结束听写吗？',
       success: (res) => {
         if (res.confirm) {
-          // 保存词单到本地存储
-          Taro.setStorageSync('dictationResultWords', words)
+          // 保存词单到本地存储，添加 subject 字段
+          const wordsWithSubject = words.map(word => ({
+            ...word,
+            subject: currentSubject
+          }))
+          Taro.setStorageSync('dictationResultWords', wordsWithSubject)
+          console.log('手动完成：保存词单（带subject）:', wordsWithSubject)
 
           // 跳转到结果页面，传递subject参数
           Taro.navigateTo({

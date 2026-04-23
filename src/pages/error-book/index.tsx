@@ -29,10 +29,14 @@ export default function ErrorBook() {
   // 加载错词本
   const loadErrors = () => {
     const errorList: DictationError[] = Taro.getStorageSync('dictationErrors') || []
+    console.log('从本地存储读取的完整错词本:', errorList)
+    console.log('当前选中的 tab:', selectedTab)
+
     // 根据选中的tab过滤
     const filteredErrors = errorList.filter(error => error.subject === selectedTab)
+    console.log(`${selectedTab}错词本过滤后数据:`, filteredErrors)
+
     setErrors(filteredErrors)
-    console.log(`${selectedTab}错词本数据:`, filteredErrors)
   }
 
   // 切换选择
@@ -134,14 +138,17 @@ export default function ErrorBook() {
       return
     }
 
-    // 将错词转换为词单格式
+    // 将错词转换为词单格式，添加 subject 字段
     const wordList = errors.map(error => ({
       word: error.word,
       pinyin: error.pinyin,
       phonetic: error.phonetic,
       translation: error.translation,
-      type: error.type
+      type: error.type,
+      subject: error.subject // 添加 subject 字段
     }))
+
+    console.log('错词本播放（带subject）:', wordList)
 
     // 序列化词单
     const wordsParam = encodeURIComponent(JSON.stringify(wordList))

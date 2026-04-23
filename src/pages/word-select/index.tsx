@@ -128,10 +128,11 @@ export default function WordSelectPage() {
     const selectedWordList = allWords
       .filter((_, index) => selectedWords.has(index))
       .map(word => ({
-        ...word
+        ...word,
+        subject: subject // 添加 subject 字段
       }))
 
-    console.log('选中的词单:', selectedWordList)
+    console.log('选中的词单（带subject）:', selectedWordList)
 
     // 将词单保存到本地存储
     Taro.setStorageSync('dictationResultWords', selectedWordList)

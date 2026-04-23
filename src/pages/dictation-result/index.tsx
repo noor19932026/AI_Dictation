@@ -12,6 +12,7 @@ interface DictationWord {
   phonetic?: string
   translation?: string
   type?: string
+  subject?: 'chinese' | 'english'
 }
 
 interface DictationHistoryItem {
@@ -44,6 +45,16 @@ export default function DictationResult() {
     if (storageWords) {
       wordList = storageWords
       console.log('从本地存储读取词单:', wordList)
+
+      // 如果词单中有 subject 字段，使用词单中的 subject
+      if (wordList.length > 0 && wordList[0].subject) {
+        console.log('使用词单中的 subject:', wordList[0].subject)
+        setSubject(wordList[0].subject)
+      } else if (params.subject) {
+        console.log('使用 URL 参数中的 subject:', params.subject)
+        setSubject(params.subject)
+      }
+
       // 清理本地存储
       Taro.removeStorageSync('dictationResultWords')
     } else if (params.words) {
@@ -58,9 +69,11 @@ export default function DictationResult() {
 
     setWords(wordList)
 
-    // 解析科目
-    if (params.subject) {
-      setSubject(params.subject)
+    // 解析科目（如果没有从词单中获取）
+    if (!wordList.length || !wordList[0].subject) {
+      if (params.subject) {
+        setSubject(params.subject)
+      }
     }
 
     // 保存历史记录
@@ -130,8 +143,12 @@ export default function DictationResult() {
         addedAt: new Date().toISOString()
       }))
 
+    console.log('准备保存的错词列表:', errorWords)
+    console.log('当前页面的 subject:', subject)
+
     // 读取现有错词本
     const existingErrors = Taro.getStorageSync('dictationErrors') || []
+    console.log('现有错词本:', existingErrors)
 
     // 合并错词（去重）
     const mergedErrors = [...existingErrors, ...errorWords]
@@ -149,6 +166,7 @@ export default function DictationResult() {
     Taro.setStorageSync('dictationErrors', uniqueErrors)
 
     console.log('保存错词:', errorWords.length, '个')
+    console.log('保存后的错词本:', uniqueErrors)
 
     Taro.showToast({
       title: `已收录 ${errorWords.length} 个错词`,
