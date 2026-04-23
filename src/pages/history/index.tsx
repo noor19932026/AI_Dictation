@@ -12,6 +12,34 @@ interface DictationHistoryItem {
   words: string[]
   unit?: string
   totalWords: number
+  grade?: string
+  semester?: string
+}
+
+// 格式化单元信息显示
+const formatUnitInfo = (item: DictationHistoryItem): string => {
+  const subjectText = item.subject === 'chinese' ? '语文' : '英语'
+
+  // 年级显示
+  const gradeText = item.grade ? `${item.grade}年级` : ''
+
+  // 学期显示
+  const semesterText = item.semester === 'up' ? '上' : item.semester === 'down' ? '下' : ''
+
+  // 单元显示
+  let unitText = ''
+  if (item.unit) {
+    // 检查是否包含逗号（多单元）
+    if (item.unit.includes(',')) {
+      unitText = `${item.unit}单元`
+    } else {
+      unitText = `第${item.unit}单元`
+    }
+  }
+
+  // 组合显示
+  const parts = [subjectText, gradeText, semesterText, unitText].filter(p => p)
+  return parts.join(' ')
 }
 
 export default function HistoryPage() {
@@ -251,7 +279,7 @@ export default function HistoryPage() {
                     </View>
                     <View>
                       <Text className="block text-base font-semibold text-gray-900 mb-1">
-                        {item.subject === 'chinese' ? '语文' : '英语'}听写
+                        {formatUnitInfo(item)}
                       </Text>
                       <Text className="block text-xs text-gray-500 mb-1">
                         {formatDate(item.date)} {formatTime(item.date)}
@@ -260,14 +288,6 @@ export default function HistoryPage() {
                         <Text className="block text-xs text-gray-600">
                           {item.totalWords} 个词
                         </Text>
-                        {item.unit && (
-                          <>
-                            <Text className="block text-xs text-gray-400">·</Text>
-                            <Text className="block text-xs text-gray-600">
-                              {item.unit}
-                            </Text>
-                          </>
-                        )}
                       </View>
                     </View>
                   </View>

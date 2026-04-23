@@ -12,6 +12,17 @@ interface DictationWord {
   type?: string
 }
 
+interface DictationHistoryItem {
+  id: string
+  date: string
+  subject: 'chinese' | 'english'
+  words: string[]
+  unit?: string
+  totalWords: number
+  grade?: string
+  semester?: string
+}
+
 export default function DictationResult() {
   const [words, setWords] = useState<DictationWord[]>([])
   const [selectedErrors, setSelectedErrors] = useState<Set<number>>(new Set())
@@ -54,17 +65,19 @@ export default function DictationResult() {
     if (wordList.length > 0) {
       try {
         // 获取单元信息（从本地存储）
-        const unitInfo = Taro.getStorageSync('currentUnit') || ''
-        const unit = unitInfo ? unitInfo : undefined
+        const unitInfo = Taro.getStorageSync('currentUnit') || {}
+        const unit = unitInfo.units || unitInfo.unit || ''
 
         // 创建历史记录项
-        const historyItem = {
+        const historyItem: DictationHistoryItem = {
           id: `history_${Date.now()}`,
           date: new Date().toISOString(),
           subject: params.subject || 'chinese',
           words: wordList.map(w => w.word),
           unit,
-          totalWords: wordList.length
+          totalWords: wordList.length,
+          grade: unitInfo.grade || '1',
+          semester: unitInfo.semester || 'up'
         }
 
         // 读取现有历史记录

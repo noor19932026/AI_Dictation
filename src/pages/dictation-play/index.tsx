@@ -455,13 +455,12 @@ export default function DictationPlay() {
             console.log('设置词单:', response.data.data)
 
             // 保存单元信息到本地存储（用于历史记录）
-            if (params.units) {
-              // 多单元模式
-              Taro.setStorageSync('currentUnit', params.units)
-            } else if (params.unit) {
-              // 单单元模式
-              Taro.setStorageSync('currentUnit', params.unit)
+            const unitInfo = {
+              grade: params.grade || '1',
+              semester: params.semester || 'up',
+              units: params.units || params.unit || '1'
             }
+            Taro.setStorageSync('currentUnit', unitInfo)
           } else {
             console.error('词单数据格式错误:', response.data)
             Taro.showToast({
