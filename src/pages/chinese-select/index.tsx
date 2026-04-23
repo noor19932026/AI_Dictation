@@ -60,14 +60,6 @@ export default function ChineseSelect() {
 
   // 开始听写
   const startDictation = () => {
-    if (wordType === 'type2') {
-      Taro.showToast({
-        title: '识字表听写需要会员',
-        icon: 'none'
-      })
-      return
-    }
-
     // 构建单元参数（多个单元用逗号分隔）
     const unitsParam = selectedUnits.sort().join(',')
 
@@ -211,9 +203,6 @@ export default function ChineseSelect() {
                 要求会认读，共约 {selectedUnits.length * 20} 个词
               </Text>
             </View>
-            <View className="bg-orange-100 px-2 py-1 rounded">
-              <Text className="block text-xs text-orange-600">会员</Text>
-            </View>
           </View>
 
           <View
@@ -227,9 +216,6 @@ export default function ChineseSelect() {
               <Text className="block text-xs text-gray-500">
                 要求会写，共约 {selectedUnits.length * 10} 个词
               </Text>
-            </View>
-            <View className="bg-green-100 px-2 py-1 rounded">
-              <Text className="block text-xs text-green-600">免费</Text>
             </View>
           </View>
         </CardContent>
