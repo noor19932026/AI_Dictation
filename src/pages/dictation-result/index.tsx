@@ -46,15 +46,6 @@ export default function DictationResult() {
       wordList = storageWords
       console.log('从本地存储读取词单:', wordList)
 
-      // 如果词单中有 subject 字段，使用词单中的 subject
-      if (wordList.length > 0 && wordList[0].subject) {
-        console.log('使用词单中的 subject:', wordList[0].subject)
-        setSubject(wordList[0].subject)
-      } else if (params.subject) {
-        console.log('使用 URL 参数中的 subject:', params.subject)
-        setSubject(params.subject)
-      }
-
       // 清理本地存储
       Taro.removeStorageSync('dictationResultWords')
     } else if (params.words) {
@@ -69,12 +60,19 @@ export default function DictationResult() {
 
     setWords(wordList)
 
-    // 解析科目（如果没有从词单中获取）
-    if (!wordList.length || !wordList[0].subject) {
-      if (params.subject) {
-        setSubject(params.subject)
-      }
+    // 确定 subject（优先从词单中获取，其次从 URL 参数获取）
+    let finalSubject: 'chinese' | 'english' = 'chinese'
+    if (wordList.length > 0 && wordList[0].subject) {
+      finalSubject = wordList[0].subject
+      console.log('使用词单中的 subject:', finalSubject)
+    } else if (params.subject) {
+      finalSubject = params.subject as 'chinese' | 'english'
+      console.log('使用 URL 参数中的 subject:', finalSubject)
     }
+
+    // 设置 subject 状态
+    setSubject(finalSubject)
+    console.log('设置的 subject 状态:', finalSubject)
 
     // 保存历史记录
     if (wordList.length > 0) {
@@ -83,11 +81,11 @@ export default function DictationResult() {
         const unitInfo = Taro.getStorageSync('currentUnit') || {}
         const unit = unitInfo.units || unitInfo.unit || ''
 
-        // 创建历史记录项，使用当前页面的 subject 状态
+        // 创建历史记录项，直接使用 finalSubject（避免闭包问题）
         const historyItem: DictationHistoryItem = {
           id: `history_${Date.now()}`,
           date: new Date().toISOString(),
-          subject: subject as 'chinese' | 'english',
+          subject: finalSubject,
           words: wordList.map(w => w.word),
           unit,
           totalWords: wordList.length,
@@ -96,6 +94,7 @@ export default function DictationResult() {
         }
 
         console.log('保存历史记录:', historyItem)
+        console.log('历史记录 subject 值:', historyItem.subject)
 
         // 读取现有历史记录
         const existingHistory = Taro.getStorageSync('dictationHistory') || []
@@ -106,7 +105,7 @@ export default function DictationResult() {
         // 保存到本地存储
         Taro.setStorageSync('dictationHistory', newHistory)
 
-        console.log('历史记录已保存')
+        console.log('历史记录已保存，总数:', newHistory.length)
       } catch (error) {
         console.error('保存历史记录失败:', error)
       }
