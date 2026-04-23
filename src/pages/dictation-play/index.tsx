@@ -176,10 +176,12 @@ export default function DictationPlay() {
   // 听写完成后跳转到结果页面
   const handleDictationComplete = () => {
     if (router.params?.mode === 'custom') {
-      // 自定义听写模式（如错词听写），直接返回首页
+      // 自定义听写模式
+      const isCustomWord = router.params?.source === 'custom'
+
       Taro.showModal({
         title: '听写完成',
-        content: '错词听写已完成！',
+        content: isCustomWord ? '自选词听写已完成！' : '错词听写已完成！',
         showCancel: false,
         success: () => {
           Taro.reLaunch({

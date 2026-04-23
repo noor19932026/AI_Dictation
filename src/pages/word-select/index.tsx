@@ -132,7 +132,7 @@ export default function WordSelectPage() {
     // 跳转到听写播放页面
     const params = router.params || {}
     Taro.redirectTo({
-      url: `/pages/dictation-play/index?subject=${params.subject || 'chinese'}&grade=${params.grade || '1'}&semester=${params.semester || 'up'}&type=${params.type || 'type1'}&version=${params.version || 'pep'}&accent=${params.accent || 'us'}${params.units ? `&units=${params.units}` : `&unit=${params.unit || '1'}`}&mode=custom`
+      url: `/pages/dictation-play/index?subject=${params.subject || 'chinese'}&grade=${params.grade || '1'}&semester=${params.semester || 'up'}&type=${params.type || 'type1'}&version=${params.version || 'pep'}&accent=${params.accent || 'us'}${params.units ? `&units=${params.units}` : `&unit=${params.unit || '1'}`}&mode=custom&source=custom`
     })
   }
 
