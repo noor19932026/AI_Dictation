@@ -11,6 +11,8 @@ import { ChevronRight, Check } from 'lucide-react-taro'
 export default function EnglishSelect() {
   // 年级选择
   const [selectedGrade, setSelectedGrade] = useState('3')
+  // 学期选择
+  const [selectedSemester, setSelectedSemester] = useState('up')
   // 教材版本选择
   const [selectedVersion, setSelectedVersion] = useState('pep')
   // 单元选择（多选）
@@ -74,7 +76,7 @@ export default function EnglishSelect() {
 
     // 跳转到听写播放页
     Taro.navigateTo({
-      url: `/pages/dictation-play/index?subject=english&grade=${selectedGrade}&semester=up&version=${selectedVersion}&units=${unitsParam}&type=type1&accent=${selectedAccent}&count=${wordCount[0]}`
+      url: `/pages/dictation-play/index?subject=english&grade=${selectedGrade}&semester=${selectedSemester}&version=${selectedVersion}&units=${unitsParam}&type=type1&accent=${selectedAccent}&count=${wordCount[0]}`
     })
   }
 
@@ -99,6 +101,25 @@ export default function EnglishSelect() {
               ))}
             </View>
           </RadioGroup>
+        </CardContent>
+      </Card>
+
+      {/* 学期选择 */}
+      <Card className="mb-4">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">选择学期</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Tabs value={selectedSemester} onValueChange={setSelectedSemester}>
+            <TabsList className="w-full grid grid-cols-2">
+              <TabsTrigger value="up">
+                <Text className="text-sm">上册</Text>
+              </TabsTrigger>
+              <TabsTrigger value="down">
+                <Text className="text-sm">下册</Text>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </CardContent>
       </Card>
 
