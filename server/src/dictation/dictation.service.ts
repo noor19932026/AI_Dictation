@@ -219,11 +219,14 @@ export class DictationService {
    * 获取英语词单
    */
   private getEnglishWords(grade: number, version: string, units: number[], count?: number) {
-    // Mock 数据：三年级上册 - 人教PEP版
-    if (grade === 3 && version === 'pep') {
-      let allWords: Array<{ word: string; translation: string; accent: string }> = [];
+    // Mock 数据：各年级 - 人教PEP版
+    let allWords: Array<{ word: string; translation: string; accent: string }> = [];
 
-      // 第1单元
+    // ========================================
+    // 三年级
+    // ========================================
+    if (grade === 3 && version === 'pep') {
+      // 三年级上册
       if (units.includes(1)) {
         allWords.push(
           { word: 'hello', translation: '你好', accent: 'us' },
@@ -238,8 +241,6 @@ export class DictationService {
           { word: 'eraser', translation: '橡皮', accent: 'us' },
         );
       }
-
-      // 第2单元
       if (units.includes(2)) {
         allWords.push(
           { word: 'red', translation: '红色', accent: 'us' },
@@ -254,8 +255,6 @@ export class DictationService {
           { word: 'OK', translation: '好的', accent: 'us' },
         );
       }
-
-      // 第3单元
       if (units.includes(3)) {
         allWords.push(
           { word: 'face', translation: '脸', accent: 'us' },
@@ -270,12 +269,315 @@ export class DictationService {
           { word: 'leg', translation: '腿', accent: 'us' },
         );
       }
-
-      // 随机抽取指定数量的词语
-      return this.randomPick(allWords, count);
     }
 
-    // 其他年级返回空数组
-    return [];
+    // ========================================
+    // 四年级
+    // ========================================
+    if (grade === 4 && version === 'pep') {
+      if (units.includes(1)) {
+        allWords.push(
+          { word: 'classroom', translation: '教室', accent: 'us' },
+          { word: 'window', translation: '窗户', accent: 'us' },
+          { word: 'door', translation: '门', accent: 'us' },
+          { word: 'blackboard', translation: '黑板', accent: 'us' },
+          { word: 'light', translation: '灯', accent: 'us' },
+          { word: 'picture', translation: '图画', accent: 'us' },
+          { word: 'floor', translation: '地板', accent: 'us' },
+          { word: 'computer', translation: '电脑', accent: 'us' },
+          { word: 'teacher', translation: '老师', accent: 'us' },
+          { word: 'student', translation: '学生', accent: 'us' },
+        );
+      }
+      if (units.includes(2)) {
+        allWords.push(
+          { word: 'schoolbag', translation: '书包', accent: 'us' },
+          { word: 'math', translation: '数学', accent: 'us' },
+          { word: 'English', translation: '英语', accent: 'us' },
+          { word: 'Chinese', translation: '语文', accent: 'us' },
+          { word: 'storybook', translation: '故事书', accent: 'us' },
+          { word: 'notebook', translation: '笔记本', accent: 'us' },
+          { word: 'candy', translation: '糖果', accent: 'us' },
+          { word: 'key', translation: '钥匙', accent: 'us' },
+          { word: 'toy', translation: '玩具', accent: 'us' },
+          { word: 'kite', translation: '风筝', accent: 'us' },
+        );
+      }
+    }
+
+    // ========================================
+    // 五年级
+    // ========================================
+    if (grade === 5 && version === 'pep') {
+      if (units.includes(1)) {
+        allWords.push(
+          { word: 'young', translation: '年轻的', accent: 'us' },
+          { word: 'funny', translation: '滑稽的', accent: 'us' },
+          { word: 'kind', translation: '体贴的', accent: 'us' },
+          { word: 'strict', translation: '严厉的', accent: 'us' },
+          { word: 'polite', translation: '有礼貌的', accent: 'us' },
+          { word: 'helpful', translation: '有帮助的', accent: 'us' },
+          { word: 'clever', translation: '聪明的', accent: 'us' },
+          { word: 'hard-working', translation: '努力的', accent: 'us' },
+          { word: 'shy', translation: '害羞的', accent: 'us' },
+          { word: 'friendly', translation: '友好的', accent: 'us' },
+        );
+      }
+      if (units.includes(2)) {
+        allWords.push(
+          { word: 'Monday', translation: '星期一', accent: 'us' },
+          { word: 'Tuesday', translation: '星期二', accent: 'us' },
+          { word: 'Wednesday', translation: '星期三', accent: 'us' },
+          { word: 'Thursday', translation: '星期四', accent: 'us' },
+          { word: 'Friday', translation: '星期五', accent: 'us' },
+          { word: 'Saturday', translation: '星期六', accent: 'us' },
+          { word: 'Sunday', translation: '星期日', accent: 'us' },
+          { word: 'weekend', translation: '周末', accent: 'us' },
+          { word: 'wash', translation: '洗', accent: 'us' },
+          { word: 'clean', translation: '打扫', accent: 'us' },
+        );
+      }
+    }
+
+    // ========================================
+    // 六年级
+    // ========================================
+    if (grade === 6 && version === 'pep') {
+      if (units.includes(1)) {
+        allWords.push(
+          { word: 'science', translation: '科学', accent: 'us' },
+          { word: 'museum', translation: '博物馆', accent: 'us' },
+          { word: 'post office', translation: '邮局', accent: 'us' },
+          { word: 'bookstore', translation: '书店', accent: 'us' },
+          { word: 'cinema', translation: '电影院', accent: 'us' },
+          { word: 'hospital', translation: '医院', accent: 'us' },
+          { word: 'turn left', translation: '左转', accent: 'us' },
+          { word: 'turn right', translation: '右转', accent: 'us' },
+          { word: 'go straight', translation: '直走', accent: 'us' },
+          { word: 'crossing', translation: '十字路口', accent: 'us' },
+        );
+      }
+      if (units.includes(2)) {
+        allWords.push(
+          { word: 'foot', translation: '脚', accent: 'us' },
+          { word: 'bike', translation: '自行车', accent: 'us' },
+          { word: 'bus', translation: '公共汽车', accent: 'us' },
+          { word: 'train', translation: '火车', accent: 'us' },
+          { word: 'subway', translation: '地铁', accent: 'us' },
+          { word: 'plane', translation: '飞机', accent: 'us' },
+          { word: 'ship', translation: '轮船', accent: 'us' },
+          { word: 'traffic', translation: '交通', accent: 'us' },
+          { word: 'stop', translation: '停', accent: 'us' },
+          { word: 'wait', translation: '等待', accent: 'us' },
+        );
+      }
+    }
+
+    // ========================================
+    // 初一（七年级）
+    // ========================================
+    if (grade === 7 && version === 'pep') {
+      if (units.includes(1)) {
+        allWords.push(
+          { word: 'name', translation: '姓名', accent: 'us' },
+          { word: 'nice', translation: '令人愉快的', accent: 'us' },
+          { word: 'meet', translation: '遇见', accent: 'us' },
+          { word: 'phone', translation: '电话', accent: 'us' },
+          { word: 'number', translation: '号码', accent: 'us' },
+          { word: 'first', translation: '第一', accent: 'us' },
+          { word: 'last', translation: '最后的', accent: 'us' },
+          { word: 'friend', translation: '朋友', accent: 'us' },
+          { word: 'China', translation: '中国', accent: 'us' },
+          { word: 'America', translation: '美国', accent: 'us' },
+        );
+      }
+      if (units.includes(2)) {
+        allWords.push(
+          { word: 'sister', translation: '姐妹', accent: 'us' },
+          { word: 'brother', translation: '兄弟', accent: 'us' },
+          { word: 'father', translation: '父亲', accent: 'us' },
+          { word: 'mother', translation: '母亲', accent: 'us' },
+          { word: 'grandparent', translation: '祖父母', accent: 'us' },
+          { word: 'family', translation: '家庭', accent: 'us' },
+          { word: 'parent', translation: '父母', accent: 'us' },
+          { word: 'uncle', translation: '叔叔', accent: 'us' },
+          { word: 'aunt', translation: '阿姨', accent: 'us' },
+          { word: 'cousin', translation: '堂兄弟', accent: 'us' },
+        );
+      }
+    }
+
+    // ========================================
+    // 初二（八年级）
+    // ========================================
+    if (grade === 8 && version === 'pep') {
+      if (units.includes(1)) {
+        allWords.push(
+          { word: 'anyone', translation: '任何人', accent: 'us' },
+          { word: 'anywhere', translation: '任何地方', accent: 'us' },
+          { word: 'wonderful', translation: '精彩的', accent: 'us' },
+          { word: 'few', translation: '很少', accent: 'us' },
+          { word: 'most', translation: '大多数', accent: 'us' },
+          { word: 'something', translation: '某事', accent: 'us' },
+          { word: 'nothing', translation: '没什么', accent: 'us' },
+          { word: 'everyone', translation: '每个人', accent: 'us' },
+          { word: 'of course', translation: '当然', accent: 'us' },
+          { word: 'myself', translation: '我自己', accent: 'us' },
+        );
+      }
+      if (units.includes(2)) {
+        allWords.push(
+          { word: 'difference', translation: '不同', accent: 'us' },
+          { word: 'information', translation: '信息', accent: 'us' },
+          { word: 'tradition', translation: '传统', accent: 'us' },
+          { word: 'experience', translation: '经验', accent: 'us' },
+          { word: 'environment', translation: '环境', accent: 'us' },
+          { word: 'pollution', translation: '污染', accent: 'us' },
+          { word: 'recycle', translation: '回收', accent: 'us' },
+          { word: 'protect', translation: '保护', accent: 'us' },
+          { word: 'save', translation: '节约', accent: 'us' },
+          { word: 'future', translation: '未来', accent: 'us' },
+        );
+      }
+    }
+
+    // ========================================
+    // 初三（九年级）
+    // ========================================
+    if (grade === 9 && version === 'pep') {
+      if (units.includes(1)) {
+        allWords.push(
+          { word: 'textbook', translation: '课本', accent: 'us' },
+          { word: 'conversation', translation: '对话', accent: 'us' },
+          { word: 'pronunciation', translation: '发音', accent: 'us' },
+          { word: 'sentence', translation: '句子', accent: 'us' },
+          { word: 'grammar', translation: '语法', accent: 'us' },
+          { word: 'vocabulary', translation: '词汇', accent: 'us' },
+          { word: 'dictionary', translation: '字典', accent: 'us' },
+          { word: 'notebook', translation: '笔记本', accent: 'us' },
+          { word: 'homework', translation: '作业', accent: 'us' },
+          { word: 'exam', translation: '考试', accent: 'us' },
+        );
+      }
+      if (units.includes(2)) {
+        allWords.push(
+          { word: 'improve', translation: '提高', accent: 'us' },
+          { word: 'practice', translation: '练习', accent: 'us' },
+          { word: 'remember', translation: '记住', accent: 'us' },
+          { word: 'understand', translation: '理解', accent: 'us' },
+          { word: 'believe', translation: '相信', accent: 'us' },
+          { word: 'achieve', translation: '实现', accent: 'us' },
+          { word: 'succeed', translation: '成功', accent: 'us' },
+          { word: 'challenge', translation: '挑战', accent: 'us' },
+          { word: 'opportunity', translation: '机会', accent: 'us' },
+          { word: 'goal', translation: '目标', accent: 'us' },
+        );
+      }
+    }
+
+    // ========================================
+    // 高一（十年级）
+    // ========================================
+    if (grade === 10 && version === 'pep') {
+      if (units.includes(1)) {
+        allWords.push(
+          { word: 'literature', translation: '文学', accent: 'us' },
+          { word: 'philosophy', translation: '哲学', accent: 'us' },
+          { word: 'psychology', translation: '心理学', accent: 'us' },
+          { word: 'sociology', translation: '社会学', accent: 'us' },
+          { word: 'economics', translation: '经济学', accent: 'us' },
+          { word: 'politics', translation: '政治学', accent: 'us' },
+          { word: 'history', translation: '历史', accent: 'us' },
+          { word: 'geography', translation: '地理', accent: 'us' },
+          { word: 'chemistry', translation: '化学', accent: 'us' },
+          { word: 'physics', translation: '物理', accent: 'us' },
+        );
+      }
+      if (units.includes(2)) {
+        allWords.push(
+          { word: 'develop', translation: '发展', accent: 'us' },
+          { word: 'influence', translation: '影响', accent: 'us' },
+          { word: 'relationship', translation: '关系', accent: 'us' },
+          { word: 'communication', translation: '交流', accent: 'us' },
+          { word: 'technology', translation: '技术', accent: 'us' },
+          { word: 'innovation', translation: '创新', accent: 'us' },
+          { word: 'civilization', translation: '文明', accent: 'us' },
+          { word: 'society', translation: '社会', accent: 'us' },
+          { word: 'culture', translation: '文化', accent: 'us' },
+          { word: 'religion', translation: '宗教', accent: 'us' },
+        );
+      }
+    }
+
+    // ========================================
+    // 高二（十一年级）
+    // ========================================
+    if (grade === 11 && version === 'pep') {
+      if (units.includes(1)) {
+        allWords.push(
+          { word: 'analysis', translation: '分析', accent: 'us' },
+          { word: 'evaluation', translation: '评估', accent: 'us' },
+          { word: 'investigation', translation: '调查', accent: 'us' },
+          { word: 'experiment', translation: '实验', accent: 'us' },
+          { word: 'observation', translation: '观察', accent: 'us' },
+          { word: 'hypothesis', translation: '假设', accent: 'us' },
+          { word: 'conclusion', translation: '结论', accent: 'us' },
+          { word: 'evidence', translation: '证据', accent: 'us' },
+          { word: 'theory', translation: '理论', accent: 'us' },
+          { word: 'method', translation: '方法', accent: 'us' },
+        );
+      }
+      if (units.includes(2)) {
+        allWords.push(
+          { word: 'essential', translation: '本质的', accent: 'us' },
+          { word: 'significant', translation: '重要的', accent: 'us' },
+          { word: 'complicated', translation: '复杂的', accent: 'us' },
+          { word: 'fundamental', translation: '基本的', accent: 'us' },
+          { word: 'controversial', translation: '有争议的', accent: 'us' },
+          { word: 'influential', translation: '有影响力的', accent: 'us' },
+          { word: 'remarkable', translation: '显著的', accent: 'us' },
+          { word: 'extraordinary', translation: '非凡的', accent: 'us' },
+          { word: 'unbelievable', translation: '难以置信的', accent: 'us' },
+          { word: 'incredible', translation: '不可思议的', accent: 'us' },
+        );
+      }
+    }
+
+    // ========================================
+    // 高三（十二年级）
+    // ========================================
+    if (grade === 12 && version === 'pep') {
+      if (units.includes(1)) {
+        allWords.push(
+          { word: 'academic', translation: '学术的', accent: 'us' },
+          { word: 'curriculum', translation: '课程', accent: 'us' },
+          { word: 'diploma', translation: '文凭', accent: 'us' },
+          { word: 'graduation', translation: '毕业', accent: 'us' },
+          { word: 'university', translation: '大学', accent: 'us' },
+          { word: 'scholarship', translation: '奖学金', accent: 'us' },
+          { word: 'admission', translation: '录取', accent: 'us' },
+          { word: 'application', translation: '申请', accent: 'us' },
+          { word: 'interview', translation: '面试', accent: 'us' },
+          { word: 'recommendation', translation: '推荐', accent: 'us' },
+        );
+      }
+      if (units.includes(2)) {
+        allWords.push(
+          { word: 'perspective', translation: '视角', accent: 'us' },
+          { word: 'philosophical', translation: '哲学的', accent: 'us' },
+          { word: 'intellectual', translation: '智力的', accent: 'us' },
+          { word: 'psychological', translation: '心理的', accent: 'us' },
+          { word: 'emotional', translation: '情感的', accent: 'us' },
+          { word: 'spiritual', translation: '精神的', accent: 'us' },
+          { word: 'moral', translation: '道德的', accent: 'us' },
+          { word: 'ethical', translation: '伦理的', accent: 'us' },
+          { word: 'aesthetic', translation: '审美的', accent: 'us' },
+          { word: 'pragmatic', translation: '实用的', accent: 'us' },
+        );
+      }
+    }
+
+    // 随机抽取指定数量的词语
+    return this.randomPick(allWords, count);
   }
 }

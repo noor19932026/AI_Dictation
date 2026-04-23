@@ -20,12 +20,18 @@ export default function EnglishSelect() {
   // 听写个数
   const [wordCount, setWordCount] = useState([10])
 
-  // 年级列表（英语从三年级开始）
+  // 年级列表（英语从三年级开始，覆盖到高三）
   const grades = [
     { value: '3', label: '三年级' },
     { value: '4', label: '四年级' },
     { value: '5', label: '五年级' },
-    { value: '6', label: '六年级' }
+    { value: '6', label: '六年级' },
+    { value: '7', label: '初一' },
+    { value: '8', label: '初二' },
+    { value: '9', label: '初三' },
+    { value: '10', label: '高一' },
+    { value: '11', label: '高二' },
+    { value: '12', label: '高三' }
   ]
 
   // 教材版本列表
