@@ -220,7 +220,7 @@ export class DictationService {
    */
   private getEnglishWords(grade: number, version: string, units: number[], count?: number) {
     // Mock 数据：各年级 - 人教PEP版
-    let allWords: Array<{ word: string; translation: string; accent: string }> = [];
+    let allWords: Array<{ word: string; translation: string; phonetic?: string; accent: string }> = [];
 
     // ========================================
     // 三年级
@@ -229,78 +229,77 @@ export class DictationService {
       // 三年级上册
       if (units.includes(1)) {
         allWords.push(
-          { word: 'hello', translation: '你好', accent: 'us' },
-          { word: 'hi', translation: '嗨', accent: 'us' },
-          { word: 'goodbye', translation: '再见', accent: 'us' },
-          { word: 'bye', translation: '拜拜', accent: 'us' },
-          { word: 'name', translation: '名字', accent: 'us' },
-          { word: 'pen', translation: '钢笔', accent: 'us' },
-          { word: 'pencil', translation: '铅笔', accent: 'us' },
-          { word: 'book', translation: '书本', accent: 'us' },
-          { word: 'ruler', translation: '尺子', accent: 'us' },
-          { word: 'eraser', translation: '橡皮', accent: 'us' },
+          { word: 'hello', translation: '你好', phonetic: '/həˈləʊ/', accent: 'us' },
+          { word: 'hi', translation: '嗨', phonetic: '/haɪ/', accent: 'us' },
+          { word: 'goodbye', translation: '再见', phonetic: '/ˌɡʊdˈbaɪ/', accent: 'us' },
+          { word: 'bye', translation: '拜拜', phonetic: '/baɪ/', accent: 'us' },
+          { word: 'name', translation: '名字', phonetic: '/neɪm/', accent: 'us' },
+          { word: 'pen', translation: '钢笔', phonetic: '/pen/', accent: 'us' },
+          { word: 'pencil', translation: '铅笔', phonetic: '/ˈpensl/', accent: 'us' },
+          { word: 'book', translation: '书本', phonetic: '/bʊk/', accent: 'us' },
+          { word: 'ruler', translation: '尺子', phonetic: '/ˈruːlər/', accent: 'us' },
+          { word: 'eraser', translation: '橡皮', phonetic: '/ɪˈreɪzər/', accent: 'us' },
         );
       }
       if (units.includes(2)) {
         allWords.push(
-          { word: 'red', translation: '红色', accent: 'us' },
-          { word: 'green', translation: '绿色', accent: 'us' },
-          { word: 'yellow', translation: '黄色', accent: 'us' },
-          { word: 'blue', translation: '蓝色', accent: 'us' },
-          { word: 'black', translation: '黑色', accent: 'us' },
-          { word: 'white', translation: '白色', accent: 'us' },
-          { word: 'orange', translation: '橙色', accent: 'us' },
-          { word: 'brown', translation: '棕色', accent: 'us' },
-          { word: 'color', translation: '颜色', accent: 'us' },
-          { word: 'OK', translation: '好的', accent: 'us' },
+          { word: 'red', translation: '红色', phonetic: '/red/', accent: 'us' },
+          { word: 'green', translation: '绿色', phonetic: '/ɡriːn/', accent: 'us' },
+          { word: 'yellow', translation: '黄色', phonetic: '/ˈjeləʊ/', accent: 'us' },
+          { word: 'blue', translation: '蓝色', phonetic: '/bluː/', accent: 'us' },
+          { word: 'black', translation: '黑色', phonetic: '/blæk/', accent: 'us' },
+          { word: 'white', translation: '白色', phonetic: '/waɪt/', accent: 'us' },
+          { word: 'orange', translation: '橙色', phonetic: '/ˈɔːrɪndʒ/', accent: 'us' },
+          { word: 'brown', translation: '棕色', phonetic: '/braʊn/', accent: 'us' },
+          { word: 'color', translation: '颜色', phonetic: '/ˈkʌlər/', accent: 'us' },
+          { word: 'OK', translation: '好的', phonetic: '/ˌəʊˈkeɪ/', accent: 'us' },
         );
       }
       if (units.includes(3)) {
         allWords.push(
-          { word: 'face', translation: '脸', accent: 'us' },
-          { word: 'ear', translation: '耳朵', accent: 'us' },
-          { word: 'eye', translation: '眼睛', accent: 'us' },
-          { word: 'nose', translation: '鼻子', accent: 'us' },
-          { word: 'mouth', translation: '嘴巴', accent: 'us' },
-          { word: 'hand', translation: '手', accent: 'us' },
-          { word: 'arm', translation: '手臂', accent: 'us' },
-          { word: 'head', translation: '头', accent: 'us' },
-          { word: 'body', translation: '身体', accent: 'us' },
-          { word: 'leg', translation: '腿', accent: 'us' },
+          { word: 'face', translation: '脸', phonetic: '/feɪs/', accent: 'us' },
+          { word: 'ear', translation: '耳朵', phonetic: '/ɪr/', accent: 'us' },
+          { word: 'eye', translation: '眼睛', phonetic: '/aɪ/', accent: 'us' },
+          { word: 'nose', translation: '鼻子', phonetic: '/nəʊz/', accent: 'us' },
+          { word: 'mouth', translation: '嘴巴', phonetic: '/maʊθ/', accent: 'us' },
+          { word: 'hand', translation: '手', phonetic: '/hænd/', accent: 'us' },
+          { word: 'arm', translation: '手臂', phonetic: '/ɑːrm/', accent: 'us' },
+          { word: 'head', translation: '头', phonetic: '/hed/', accent: 'us' },
+          { word: 'body', translation: '身体', phonetic: '/ˈbɑːdi/', accent: 'us' },
+          { word: 'leg', translation: '腿', phonetic: '/leɡ/', accent: 'us' },
         );
       }
     }
 
-    // ========================================
     // 四年级
     // ========================================
     if (grade === 4 && version === 'pep') {
       if (units.includes(1)) {
         allWords.push(
-          { word: 'classroom', translation: '教室', accent: 'us' },
-          { word: 'window', translation: '窗户', accent: 'us' },
-          { word: 'door', translation: '门', accent: 'us' },
-          { word: 'blackboard', translation: '黑板', accent: 'us' },
-          { word: 'light', translation: '灯', accent: 'us' },
-          { word: 'picture', translation: '图画', accent: 'us' },
-          { word: 'floor', translation: '地板', accent: 'us' },
-          { word: 'computer', translation: '电脑', accent: 'us' },
-          { word: 'teacher', translation: '老师', accent: 'us' },
-          { word: 'student', translation: '学生', accent: 'us' },
+          { word: 'classroom', translation: '教室', phonetic: '/ˈklæsruːm/', accent: 'us' },
+          { word: 'window', translation: '窗户', phonetic: '/ˈwɪndəʊ/', accent: 'us' },
+          { word: 'door', translation: '门', phonetic: '/dɔːr/', accent: 'us' },
+          { word: 'blackboard', translation: '黑板', phonetic: '/ˈblækbɔːrd/', accent: 'us' },
+          { word: 'light', translation: '灯', phonetic: '/laɪt/', accent: 'us' },
+          { word: 'picture', translation: '图画', phonetic: '/ˈpɪktʃər/', accent: 'us' },
+          { word: 'floor', translation: '地板', phonetic: '/flɔːr/', accent: 'us' },
+          { word: 'computer', translation: '电脑', phonetic: '/kəmˈpjuːtər/', accent: 'us' },
+          { word: 'teacher', translation: '老师', phonetic: '/ˈtiːtʃər/', accent: 'us' },
+          { word: 'student', translation: '学生', phonetic: '/ˈstuːdnt/', accent: 'us' },
         );
       }
       if (units.includes(2)) {
         allWords.push(
-          { word: 'schoolbag', translation: '书包', accent: 'us' },
-          { word: 'math', translation: '数学', accent: 'us' },
-          { word: 'English', translation: '英语', accent: 'us' },
-          { word: 'Chinese', translation: '语文', accent: 'us' },
-          { word: 'storybook', translation: '故事书', accent: 'us' },
-          { word: 'notebook', translation: '笔记本', accent: 'us' },
-          { word: 'candy', translation: '糖果', accent: 'us' },
-          { word: 'key', translation: '钥匙', accent: 'us' },
-          { word: 'toy', translation: '玩具', accent: 'us' },
-          { word: 'kite', translation: '风筝', accent: 'us' },
+          { word: 'schoolbag', translation: '书包', phonetic: '/ˈskuːlbæɡ/', accent: 'us' },
+          { word: 'math', translation: '数学', phonetic: '/mæθ/', accent: 'us' },
+          { word: 'English', translation: '英语', phonetic: '/ˈɪŋɡlɪʃ/', accent: 'us' },
+          { word: 'Chinese', translation: '语文', phonetic: '/ˌtʃaɪˈniːz/', accent: 'us' },
+          { word: 'storybook', translation: '故事书', phonetic: '/ˈstɔːribʊk/', accent: 'us' },
+          { word: 'notebook', translation: '笔记本', phonetic: '/ˈnoʊtbʊk/', accent: 'us' },
+          { word: 'candy', translation: '糖果', phonetic: '/ˈkændi/', accent: 'us' },
+          { word: 'key', translation: '钥匙', phonetic: '/kiː/', accent: 'us' },
+          { word: 'toy', translation: '玩具', phonetic: '/tɔɪ/', accent: 'us' },
+          { word: 'kite', translation: '风筝', phonetic: '/kaɪt/', accent: 'us' },
         );
       }
     }

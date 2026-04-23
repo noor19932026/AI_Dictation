@@ -8,7 +8,9 @@ import { Check, BookOpen, ChevronRight } from 'lucide-react-taro'
 
 interface DictationWord {
   word: string
-  pinyin: string
+  pinyin?: string
+  phonetic?: string
+  translation?: string
   type?: string
 }
 
@@ -246,9 +248,25 @@ export default function DictationResult() {
                       <Text className={`block text-lg font-semibold ${isError ? 'text-red-500' : 'text-gray-900'}`}>
                         {word.word}
                       </Text>
-                      <Text className="block text-xs text-gray-500 mt-1">
-                        {word.pinyin}
-                      </Text>
+                      {subject === 'chinese' && word.pinyin && (
+                        <Text className="block text-xs text-gray-500 mt-1">
+                          {word.pinyin}
+                        </Text>
+                      )}
+                      {subject === 'english' && (
+                        <>
+                          {word.phonetic && (
+                            <Text className="block text-xs text-gray-500 mt-1">
+                              {word.phonetic}
+                            </Text>
+                          )}
+                          {word.translation && (
+                            <Text className="block text-xs text-gray-600 mt-1">
+                              {word.translation}
+                            </Text>
+                          )}
+                        </>
+                      )}
                     </View>
                   </View>
                   {isError && (

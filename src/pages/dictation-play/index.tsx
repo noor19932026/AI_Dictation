@@ -15,7 +15,7 @@ export default function DictationPlay() {
   const [progress, setProgress] = useState(0)
 
   // Mock 词语列表（初始空，从后端获取）
-  const [words, setWords] = useState<Array<{ word: string; pinyin: string }>>([])
+  const [words, setWords] = useState<Array<{ word: string; pinyin?: string; phonetic?: string; translation?: string }>>([])
   const [loading, setLoading] = useState(true)
 
   // 听写设置
@@ -686,10 +686,17 @@ export default function DictationPlay() {
                   {currentWord?.word}
                 </Text>
 
-                {/* 拼音/翻译 */}
+                {/* 音标/拼音 */}
                 <Text className="block text-xl text-gray-500 text-center">
-                  {currentWord?.pinyin}
+                  {currentWord?.phonetic || currentWord?.pinyin}
                 </Text>
+
+                {/* 中文翻译（仅英语） */}
+                {router.params?.subject === 'english' && currentWord?.translation && (
+                  <Text className="block text-lg text-gray-600 text-center">
+                    {currentWord.translation}
+                  </Text>
+                )}
 
                 {/* 播放状态 */}
                 <Text className="block text-sm text-gray-400 text-center">
