@@ -62,6 +62,21 @@ export default function DictationPlay() {
   const progressTimerRef = useRef<NodeJS.Timeout | null>(null)
   const autoPlayTimerRef = useRef<NodeJS.Timeout | null>(null)
 
+  // 所有定时器的 ID（用于页面卸载时清理）
+  const allTimersRef = useRef<NodeJS.Timeout[]>([])
+
+  // 添加定时器到清理列表
+  const addTimer = (timer: NodeJS.Timeout) => {
+    allTimersRef.current.push(timer)
+    return timer
+  }
+
+  // 清理所有定时器
+  const clearAllTimers = () => {
+    allTimersRef.current.forEach(timer => clearTimeout(timer))
+    allTimersRef.current = []
+  }
+
   // 预加载音频缓存
   const preloadedAudioRef = useRef<{ [key: number]: string }>({})
   const isPreloadingRef = useRef<{ [key: number]: boolean }>({})
@@ -124,16 +139,29 @@ export default function DictationPlay() {
   // 清理音频播放器和定时器
   useEffect(() => {
     return () => {
+      console.log('页面卸载，清理音频和定时器')
+
+      // 停止并销毁音频播放器
       if (audioContextRef.current) {
+        audioContextRef.current.stop()
         audioContextRef.current.destroy()
         audioContextRef.current = null
       }
+
+      // 清除进度定时器
       if (progressTimerRef.current) {
         clearInterval(progressTimerRef.current)
+        progressTimerRef.current = null
       }
+
+      // 清除自动播放定时器
       if (autoPlayTimerRef.current) {
         clearTimeout(autoPlayTimerRef.current)
+        autoPlayTimerRef.current = null
       }
+
+      // 清除所有其他定时器
+      clearAllTimers()
     }
   }, [])
 
@@ -197,11 +225,11 @@ export default function DictationPlay() {
       Taro.setStorageSync('dictationResultWords', words)
 
       // 延迟跳转，让用户知道播放完成
-      setTimeout(() => {
+      addTimer(setTimeout(() => {
         Taro.redirectTo({
           url: `/pages/dictation-result/index?subject=${router.params?.subject || 'chinese'}`
         })
-      }, 1000)
+      }, 1000))
     }
   }
 
@@ -278,9 +306,9 @@ export default function DictationPlay() {
           console.log(`重复播放 (${playbackStateRef.current.currentRepeat + 1}/${playbackStateRef.current.repeatCount})`)
           playbackStateRef.current.currentRepeat = playbackStateRef.current.currentRepeat + 1
           setCurrentRepeat(playbackStateRef.current.currentRepeat) // 更新状态用于显示
-          setTimeout(() => {
+          addTimer(setTimeout(() => {
             playWord()
-          }, playbackStateRef.current.repeatInterval * 1000) // 根据设置间隔后重复播放
+          }, playbackStateRef.current.repeatInterval * 1000)) // 根据设置间隔后重复播放
         } else {
           // 当前词播放完成，检查是否自动播放下一个词
           if (playbackStateRef.current.autoPlay && playbackStateRef.current.currentWordIndex < playbackStateRef.current.wordsLength - 1) {
@@ -290,9 +318,9 @@ export default function DictationPlay() {
             setCurrentRepeat(0)
             setCurrentWordIndex(prev => prev + 1)
             setProgress(0)
-            setTimeout(() => {
+            addTimer(setTimeout(() => {
               playWord()
-            }, playInterval * 1000) // 根据设置间隔后播放下一个词
+            }, playInterval * 1000)) // 根据设置间隔后播放下一个词
           } else {
             // 所有词播放完成
             console.log('听写完成')
@@ -336,6 +364,9 @@ export default function DictationPlay() {
 
   // 重播当前词语
   const replayWord = () => {
+    // 清除所有定时器
+    clearAllTimers()
+
     if (audioContextRef.current) {
       audioContextRef.current.stop()
       setProgress(0)
@@ -358,6 +389,9 @@ export default function DictationPlay() {
     if (progressTimerRef.current) {
       clearInterval(progressTimerRef.current)
     }
+
+    // 清除所有定时器
+    clearAllTimers()
 
     if (currentWordIndex < words.length - 1) {
       setCurrentWordIndex(currentWordIndex + 1)
@@ -512,9 +546,9 @@ export default function DictationPlay() {
   useEffect(() => {
     if (!isPreloading && hasAutoStarted && words.length > 0 && autoPlay) {
       console.log('音频预加载完成，自动开始播放')
-      setTimeout(() => {
+      addTimer(setTimeout(() => {
         playWord()
-      }, 500) // 延迟0.5秒后开始播放
+      }, 500)) // 延迟0.5秒后开始播放
     }
   }, [isPreloading, hasAutoStarted, words.length, autoPlay])
 
