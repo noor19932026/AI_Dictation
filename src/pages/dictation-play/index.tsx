@@ -453,6 +453,15 @@ export default function DictationPlay() {
           if (response.data && response.data.data && Array.isArray(response.data.data)) {
             setWords(response.data.data)
             console.log('设置词单:', response.data.data)
+
+            // 保存单元信息到本地存储（用于历史记录）
+            if (params.units) {
+              // 多单元模式
+              Taro.setStorageSync('currentUnit', params.units)
+            } else if (params.unit) {
+              // 单单元模式
+              Taro.setStorageSync('currentUnit', params.unit)
+            }
           } else {
             console.error('词单数据格式错误:', response.data)
             Taro.showToast({

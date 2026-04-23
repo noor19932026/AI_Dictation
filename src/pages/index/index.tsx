@@ -1,10 +1,37 @@
 import { View, Text } from '@tarojs/components'
 import Taro from '@tarojs/taro'
+import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { BookOpen, Languages, Notebook, FileText, History, ChevronRight } from 'lucide-react-taro'
+import { BookOpen, Languages, Notebook, FileText, History, ChevronRight, Clock } from 'lucide-react-taro'
+
+interface DictationHistoryItem {
+  id: string
+  date: string
+  subject: 'chinese' | 'english'
+  words: string[]
+  unit?: string
+  totalWords: number
+}
 
 export default function Index() {
+  const [recentHistory, setRecentHistory] = useState<DictationHistoryItem[]>([])
+
+  // 页面加载时读取最近的历史记录
+  useEffect(() => {
+    loadRecentHistory()
+  }, [])
+
+  // 读取最近的历史记录（最多3条）
+  const loadRecentHistory = () => {
+    try {
+      const allHistory = Taro.getStorageSync('dictationHistory') || []
+      setRecentHistory(allHistory.slice(0, 3))
+    } catch (error) {
+      console.error('读取历史记录失败:', error)
+    }
+  }
+
   // 跳转到语文听写选择页
   const goToChineseSelect = () => {
     Taro.navigateTo({
@@ -31,6 +58,23 @@ export default function Index() {
     Taro.navigateTo({
       url: '/pages/error-book/index'
     })
+  }
+
+  // 跳转到历史记录
+  const goToHistory = () => {
+    Taro.navigateTo({
+      url: '/pages/history/index'
+    })
+  }
+
+  // 格式化时间
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString)
+    const hours = date.getHours().toString().padStart(2, '0')
+    const minutes = date.getMinutes().toString().padStart(2, '0')
+    const month = (date.getMonth() + 1).toString().padStart(2, '0')
+    const day = date.getDate().toString().padStart(2, '0')
+    return `${month}-${day} ${hours}:${minutes}`
   }
 
   return (
@@ -119,7 +163,7 @@ export default function Index() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => Taro.showToast({ title: '历史记录功能开发中', icon: 'none' })}
+            onClick={goToHistory}
           >
             <View className="flex items-center gap-1">
               <Text className="block text-xs text-gray-500">查看全部</Text>
@@ -128,29 +172,55 @@ export default function Index() {
           </Button>
         </View>
 
-        {/* 示例听写记录 */}
-        <Card className="border border-gray-200">
-          <CardContent className="p-4">
-            <View className="flex justify-between items-center">
-              <View>
-                <Text className="block text-sm font-medium text-gray-900 mb-1">
-                  语文一年级上 第1单元
-                </Text>
-                <Text className="block text-xs text-gray-500">
-                  2026-04-20 14:30
-                </Text>
+        {/* 历史记录列表 */}
+        {recentHistory.length === 0 ? (
+          <Card className="border border-gray-200">
+            <CardContent className="p-6">
+              <View className="flex flex-col items-center gap-2">
+                <Clock size={48} color="#e5e7eb" />
+                <Text className="block text-sm text-gray-400">暂无听写记录</Text>
               </View>
-              <View className="flex flex-col items-end">
-                <Text className="block text-lg font-bold text-green-600">
-                  98%
-                </Text>
-                <Text className="block text-xs text-gray-500">
-                  正确率
-                </Text>
-              </View>
-            </View>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        ) : (
+          <View style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {recentHistory.map((item) => (
+              <Card
+                key={item.id}
+                className="border border-gray-200 cursor-pointer hover:shadow-md transition-shadow"
+                onClick={() => {
+                  // 将词单信息存储，跳转到详情页面
+                  Taro.setStorageSync('historyDetail', item)
+                  Taro.navigateTo({
+                    url: '/pages/history-detail/index'
+                  })
+                }}
+              >
+                <CardContent className="p-4">
+                  <View className="flex justify-between items-center">
+                    <View>
+                      <Text className="block text-sm font-medium text-gray-900 mb-1">
+                        {item.subject === 'chinese' ? '语文' : '英语'}
+                        {item.unit ? ` ${item.unit}` : ''}
+                      </Text>
+                      <Text className="block text-xs text-gray-500">
+                        {formatTime(item.date)}
+                      </Text>
+                    </View>
+                    <View className="flex flex-col items-end">
+                      <Text className="block text-lg font-bold text-blue-500">
+                        {item.totalWords}
+                      </Text>
+                      <Text className="block text-xs text-gray-500">
+                        个词
+                      </Text>
+                    </View>
+                  </View>
+                </CardContent>
+              </Card>
+            ))}
+          </View>
+        )}
       </View>
 
       {/* 设置入口 */}

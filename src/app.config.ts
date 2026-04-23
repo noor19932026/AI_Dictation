@@ -6,7 +6,9 @@ export default defineAppConfig({
     'pages/dictation-play/index',
     'pages/dictation-result/index',
     'pages/error-book/index',
-    'pages/settings/index'
+    'pages/settings/index',
+    'pages/history/index',
+    'pages/history-detail/index'
   ],
   window: {
     backgroundTextStyle: 'light',

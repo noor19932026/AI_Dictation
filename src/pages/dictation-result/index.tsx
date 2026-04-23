@@ -49,6 +49,38 @@ export default function DictationResult() {
     if (params.subject) {
       setSubject(params.subject)
     }
+
+    // 保存历史记录
+    if (wordList.length > 0) {
+      try {
+        // 获取单元信息（从本地存储）
+        const unitInfo = Taro.getStorageSync('currentUnit') || ''
+        const unit = unitInfo ? unitInfo : undefined
+
+        // 创建历史记录项
+        const historyItem = {
+          id: `history_${Date.now()}`,
+          date: new Date().toISOString(),
+          subject: params.subject || 'chinese',
+          words: wordList.map(w => w.word),
+          unit,
+          totalWords: wordList.length
+        }
+
+        // 读取现有历史记录
+        const existingHistory = Taro.getStorageSync('dictationHistory') || []
+
+        // 添加新记录（按时间倒序排列）
+        const newHistory = [historyItem, ...existingHistory]
+
+        // 保存到本地存储
+        Taro.setStorageSync('dictationHistory', newHistory)
+
+        console.log('保存历史记录成功:', historyItem)
+      } catch (error) {
+        console.error('保存历史记录失败:', error)
+      }
+    }
   }, [])
 
   // 切换错词选择
