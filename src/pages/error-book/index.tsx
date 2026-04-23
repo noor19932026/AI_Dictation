@@ -3,12 +3,15 @@ import Taro from '@tarojs/taro'
 import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BookOpen, Trash2, Play, ArrowLeft } from 'lucide-react-taro'
 
 interface DictationError {
   word: string
-  pinyin: string
-  subject: string
+  pinyin?: string
+  phonetic?: string
+  translation?: string
+  subject: 'chinese' | 'english'
   type?: string
   addedAt: string
 }
@@ -16,17 +19,20 @@ interface DictationError {
 export default function ErrorBook() {
   const [errors, setErrors] = useState<DictationError[]>([])
   const [selectedErrors, setSelectedErrors] = useState<Set<number>>(new Set())
+  const [selectedTab, setSelectedTab] = useState<'chinese' | 'english'>('chinese')
 
   // 页面加载时读取错词本
   useEffect(() => {
     loadErrors()
-  }, [])
+  }, [selectedTab])
 
   // 加载错词本
   const loadErrors = () => {
-    const errorList = Taro.getStorageSync('dictationErrors') || []
-    setErrors(errorList)
-    console.log('错词本数据:', errorList)
+    const errorList: DictationError[] = Taro.getStorageSync('dictationErrors') || []
+    // 根据选中的tab过滤
+    const filteredErrors = errorList.filter(error => error.subject === selectedTab)
+    setErrors(filteredErrors)
+    console.log(`${selectedTab}错词本数据:`, filteredErrors)
   }
 
   // 切换选择
@@ -57,13 +63,22 @@ export default function ErrorBook() {
       content: `确定删除选中的 ${selectedErrors.size} 个错词吗？`,
       success: (res) => {
         if (res.confirm) {
-          // 过滤掉选中的错词
-          const newErrors = errors.filter((_, index) => !selectedErrors.has(index))
-          setErrors(newErrors)
-          setSelectedErrors(new Set())
+          // 从所有错词中过滤掉选中的
+          const allErrors: DictationError[] = Taro.getStorageSync('dictationErrors') || []
+          const filteredErrors = allErrors.filter(error => {
+            // 保持不同科目的错词
+            if (error.subject !== selectedTab) return true
+            // 删除当前科目中选中的错词
+            const index = allErrors.filter(e => e.subject === selectedTab).indexOf(error)
+            return !selectedErrors.has(index)
+          })
 
           // 保存到本地存储
-          Taro.setStorageSync('dictationErrors', newErrors)
+          Taro.setStorageSync('dictationErrors', filteredErrors)
+
+          // 重新加载当前tab的错词
+          loadErrors()
+          setSelectedErrors(new Set())
 
           Taro.showToast({
             title: '删除成功',
@@ -86,12 +101,19 @@ export default function ErrorBook() {
 
     Taro.showModal({
       title: '确认清空',
-      content: '确定要清空所有错词吗？此操作不可恢复。',
+      content: `确定要清空所有${selectedTab === 'chinese' ? '语文' : '英语'}错词吗？此操作不可恢复。`,
       success: (res) => {
         if (res.confirm) {
-          setErrors([])
+          // 清空当前科目的错词
+          const allErrors: DictationError[] = Taro.getStorageSync('dictationErrors') || []
+          const filteredErrors = allErrors.filter(error => error.subject !== selectedTab)
+
+          // 保存到本地存储
+          Taro.setStorageSync('dictationErrors', filteredErrors)
+
+          // 重新加载当前tab的错词
+          loadErrors()
           setSelectedErrors(new Set())
-          Taro.setStorageSync('dictationErrors', [])
 
           Taro.showToast({
             title: '已清空错词本',
@@ -116,6 +138,8 @@ export default function ErrorBook() {
     const wordList = errors.map(error => ({
       word: error.word,
       pinyin: error.pinyin,
+      phonetic: error.phonetic,
+      translation: error.translation,
       type: error.type
     }))
 
@@ -146,9 +170,21 @@ export default function ErrorBook() {
           </View>
         </CardHeader>
         <CardContent>
-          <View className="flex items-center justify-between">
+          {/* Tab 切换 */}
+          <Tabs value={selectedTab} onValueChange={(value: any) => setSelectedTab(value)}>
+            <TabsList className="w-full grid grid-cols-2">
+              <TabsTrigger value="chinese">
+                <Text className="text-sm">语文错词</Text>
+              </TabsTrigger>
+              <TabsTrigger value="english">
+                <Text className="text-sm">英语错词</Text>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <View className="flex items-center justify-between mt-3">
             <Text className="block text-sm text-gray-600">
-              共收录 {errors.length} 个错词
+              共收录 {errors.length} 个{selectedTab === 'chinese' ? '语文' : '英语'}错词
             </Text>
             <Button
               size="sm"
@@ -197,9 +233,25 @@ export default function ErrorBook() {
                         <Text className={`block text-lg font-semibold ${isSelected ? 'text-blue-500' : 'text-gray-900'}`}>
                           {error.word}
                         </Text>
-                        <Text className="block text-xs text-gray-500 mt-1">
-                          {error.pinyin} · {error.subject === 'chinese' ? '语文' : '英语'}
-                        </Text>
+                        {error.subject === 'chinese' && error.pinyin && (
+                          <Text className="block text-xs text-gray-500 mt-1">
+                            {error.pinyin}
+                          </Text>
+                        )}
+                        {error.subject === 'english' && (
+                          <>
+                            {error.phonetic && (
+                              <Text className="block text-xs text-gray-500 mt-1">
+                                {error.phonetic}
+                              </Text>
+                            )}
+                            {error.translation && (
+                              <Text className="block text-xs text-gray-600 mt-1">
+                                {error.translation}
+                              </Text>
+                            )}
+                          </>
+                        )}
                       </View>
                     </View>
                     {isSelected && (

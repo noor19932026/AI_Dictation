@@ -4,36 +4,61 @@ import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
-import { Save, RotateCcw, Info } from 'lucide-react-taro'
+import { Save, RotateCcw, Settings as SettingsIcon } from 'lucide-react-taro'
 
 export default function Settings() {
-  // 语速
-  const [playbackRate, setPlaybackRate] = useState([1.0])
-  // 间隔时间
-  const [intervalTime, setIntervalTime] = useState([3])
-  // 重复次数
-  const [repeatCount, setRepeatCount] = useState([2])
-  // 重复间隔
-  const [repeatInterval, setRepeatInterval] = useState([1])
-  // 乱序播放
-  const [isShuffled, setIsShuffled] = useState(false)
+  // 选中的Tab（chinese 或 english）
+  const [selectedTab, setSelectedTab] = useState<'chinese' | 'english'>('chinese')
+
+  // 中文设置
+  const [chineseSettings, setChineseSettings] = useState({
+    playbackRate: 1.0,
+    intervalTime: 3,
+    repeatCount: 2,
+    repeatInterval: 1,
+    isShuffled: false
+  })
+
+  // 英语设置
+  const [englishSettings, setEnglishSettings] = useState({
+    playbackRate: 1.0,
+    intervalTime: 3,
+    repeatCount: 2,
+    repeatInterval: 1,
+    isShuffled: false
+  })
+
+  // 获取当前设置
+  const getCurrentSettings = () => {
+    return selectedTab === 'chinese' ? chineseSettings : englishSettings
+  }
+
+  // 更新当前设置
+  const updateCurrentSetting = <K extends keyof typeof chineseSettings>(
+    key: K,
+    value: typeof chineseSettings[K]
+  ) => {
+    if (selectedTab === 'chinese') {
+      setChineseSettings(prev => ({ ...prev, [key]: value }))
+    } else {
+      setEnglishSettings(prev => ({ ...prev, [key]: value }))
+    }
+  }
 
   // 保存设置
   const saveSettings = () => {
     const settings = {
-      playbackRate: playbackRate[0],
-      intervalTime: intervalTime[0],
-      repeatCount: repeatCount[0],
-      repeatInterval: repeatInterval[0],
-      isShuffled
+      chinese: chineseSettings,
+      english: englishSettings
     }
 
     // 保存到本地存储
     Taro.setStorageSync('dictationSettings', settings)
 
     Taro.showToast({
-      title: '设置已保存',
+      title: `${selectedTab === 'chinese' ? '语文' : '英语'}设置已保存`,
       icon: 'success'
     })
 
@@ -44,14 +69,22 @@ export default function Settings() {
   const resetSettings = () => {
     Taro.showModal({
       title: '确认重置',
-      content: '确定要重置为默认设置吗？',
+      content: `确定要重置${selectedTab === 'chinese' ? '语文' : '英语'}设置为默认吗？`,
       success: (res) => {
         if (res.confirm) {
-          setPlaybackRate([1.0])
-          setIntervalTime([3])
-          setRepeatCount([2])
-          setRepeatInterval([1])
-          setIsShuffled(false)
+          const defaultSettings = {
+            playbackRate: 1.0,
+            intervalTime: 3,
+            repeatCount: 2,
+            repeatInterval: 1,
+            isShuffled: false
+          }
+
+          if (selectedTab === 'chinese') {
+            setChineseSettings(defaultSettings)
+          } else {
+            setEnglishSettings(defaultSettings)
+          }
 
           Taro.showToast({
             title: '已重置为默认设置',
@@ -66,215 +99,227 @@ export default function Settings() {
   useEffect(() => {
     const savedSettings = Taro.getStorageSync('dictationSettings')
     if (savedSettings) {
-      setPlaybackRate([savedSettings.playbackRate || 1.0])
-      setIntervalTime([savedSettings.intervalTime || 3])
-      setRepeatCount([savedSettings.repeatCount || 2])
-      setRepeatInterval([savedSettings.repeatInterval || 1])
-      setIsShuffled(savedSettings.isShuffled || false)
+      if (savedSettings.chinese) {
+        setChineseSettings(savedSettings.chinese)
+      }
+      if (savedSettings.english) {
+        setEnglishSettings(savedSettings.english)
+      }
+    } else {
+      // 兼容旧版本设置（只有一套设置）
+      const oldSettings = Taro.getStorageSync('dictationSettings_old')
+      if (oldSettings) {
+        const settings = {
+          playbackRate: oldSettings.playbackRate || 1.0,
+          intervalTime: oldSettings.intervalTime || 3,
+          repeatCount: oldSettings.repeatCount || 2,
+          repeatInterval: oldSettings.repeatInterval || 1,
+          isShuffled: oldSettings.isShuffled || false
+        }
+        setChineseSettings(settings)
+        setEnglishSettings(settings)
+      }
     }
   }, [])
 
   return (
     <View className="min-h-screen bg-gray-50 px-4 py-4">
       <View className="mb-4">
-        <Text className="block text-lg font-bold text-gray-900 text-center">
-          听写设置
-        </Text>
+        <View className="flex items-center gap-2 justify-center">
+          <SettingsIcon size={24} color="#4A90D9" />
+          <Text className="block text-lg font-bold text-gray-900">
+            听写设置
+          </Text>
+        </View>
         <Text className="block text-xs text-gray-500 text-center mt-1">
           自定义你的听写体验
         </Text>
       </View>
 
-      {/* 语速设置 */}
-      <Card className="mb-4">
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <Text className="block">语速调节</Text>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <View className="space-y-4">
-            <View className="flex justify-between items-center">
-              <Text className="block text-sm text-gray-600">当前语速</Text>
-              <Text className="block text-lg font-bold text-blue-500">
-                {playbackRate[0]}x
-              </Text>
-            </View>
-            <Slider
-              value={playbackRate}
-              onValueChange={setPlaybackRate}
-              min={0.5}
-              max={2.0}
-              step={0.25}
-              className="w-full"
-            />
-            <View className="flex justify-between">
-              <Text className="block text-xs text-gray-400">0.5x</Text>
-              <Text className="block text-xs text-gray-400">1.0x</Text>
-              <Text className="block text-xs text-gray-400">2.0x</Text>
-            </View>
-          </View>
+      {/* Tab 切换 */}
+      <Card className="mb-4 shadow-sm">
+        <CardContent className="p-4">
+          <Tabs value={selectedTab} onValueChange={(value: any) => setSelectedTab(value)}>
+            <TabsList className="w-full grid grid-cols-2">
+              <TabsTrigger value="chinese">
+                <Text className="text-sm">语文听写</Text>
+              </TabsTrigger>
+              <TabsTrigger value="english">
+                <Text className="text-sm">英语听写</Text>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </CardContent>
       </Card>
 
-      {/* 间隔时间设置 */}
-      <Card className="mb-4">
-        <CardHeader>
-          <CardTitle className="text-base">间隔时间</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <View className="space-y-4">
-            <View className="flex justify-between items-center">
-              <View className="flex items-center gap-2">
-                <Text className="block text-sm text-gray-600">词语间隔</Text>
-                <Info size={14} color="#999" />
+      <View className="space-y-4">
+        {/* 语速调节 */}
+        <Card className="shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-base">语速调节</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <View className="space-y-4">
+              <View className="flex justify-between items-center">
+                <Text className="block text-sm text-gray-600">播放速度</Text>
+                <Text className="block text-lg font-bold text-blue-500">
+                  {getCurrentSettings().playbackRate}x
+                </Text>
               </View>
-              <Text className="block text-lg font-bold text-blue-500">
-                {intervalTime[0]}秒
-              </Text>
-            </View>
-            <Slider
-              value={intervalTime}
-              onValueChange={setIntervalTime}
-              min={1}
-              max={10}
-              step={1}
-              className="w-full"
-            />
-            <View className="flex justify-between">
-              <Text className="block text-xs text-gray-400">1秒</Text>
-              <Text className="block text-xs text-gray-400">5秒</Text>
-              <Text className="block text-xs text-gray-400">10秒</Text>
-            </View>
-            <Text className="block text-xs text-gray-500">
-              每个词语之间的播放间隔时间
-            </Text>
-          </View>
-        </CardContent>
-      </Card>
-
-      {/* 重复次数设置 */}
-      <Card className="mb-4">
-        <CardHeader>
-          <CardTitle className="text-base">重复次数</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <View className="space-y-4">
-            <View className="flex justify-between items-center">
-              <Text className="block text-sm text-gray-600">每个词语重复</Text>
-              <Text className="block text-lg font-bold text-blue-500">
-                {repeatCount[0]}次
-              </Text>
-            </View>
-            <Slider
-              value={repeatCount}
-              onValueChange={setRepeatCount}
-              min={1}
-              max={5}
-              step={1}
-              className="w-full"
-            />
-            <View className="flex justify-between">
-              <Text className="block text-xs text-gray-400">1次</Text>
-              <Text className="block text-xs text-gray-400">3次</Text>
-              <Text className="block text-xs text-gray-400">5次</Text>
-            </View>
-            <Text className="block text-xs text-gray-500">
-              每个词语重复播放的次数
-            </Text>
-          </View>
-        </CardContent>
-      </Card>
-
-      {/* 重复间隔设置 */}
-      <Card className="mb-4">
-        <CardHeader>
-          <CardTitle className="text-base">重复间隔</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <View className="space-y-4">
-            <View className="flex justify-between items-center">
-              <View className="flex items-center gap-2">
-                <Text className="block text-sm text-gray-600">重复播放间隔</Text>
-                <Info size={14} color="#999" />
+              <Slider
+                value={[getCurrentSettings().playbackRate]}
+                onValueChange={(value) => updateCurrentSetting('playbackRate', value[0])}
+                min={0.5}
+                max={2.0}
+                step={0.1}
+                className="w-full"
+              />
+              <View className="flex justify-between">
+                <Text className="block text-xs text-gray-400">0.5x</Text>
+                <Text className="block text-xs text-gray-400">1.0x</Text>
+                <Text className="block text-xs text-gray-400">2.0x</Text>
               </View>
-              <Text className="block text-lg font-bold text-blue-500">
-                {repeatInterval[0]}秒
-              </Text>
             </View>
-            <Slider
-              value={repeatInterval}
-              onValueChange={setRepeatInterval}
-              min={0.5}
-              max={3}
-              step={0.5}
-              className="w-full"
-            />
-            <View className="flex justify-between">
-              <Text className="block text-xs text-gray-400">0.5秒</Text>
-              <Text className="block text-xs text-gray-400">1.5秒</Text>
-              <Text className="block text-xs text-gray-400">3秒</Text>
-            </View>
-            <Text className="block text-xs text-gray-500">
-              同一个词语重复播放之间的间隔时间
-            </Text>
-          </View>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* 乱序播放 */}
-      <Card className="mb-4">
-        <CardHeader>
-          <CardTitle className="text-base">播放顺序</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <View className="flex items-center justify-between">
-            <View>
-              <Text className="block text-sm font-medium text-gray-900">
-                乱序播放
-              </Text>
-              <Text className="block text-xs text-gray-500 mt-1">
-                随机打乱词语顺序播放
+        {/* 单词间隔 */}
+        <Card className="shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-base">单词间隔</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <View className="space-y-4">
+              <View className="flex justify-between items-center">
+                <Text className="block text-sm text-gray-600">间隔时间</Text>
+                <Text className="block text-lg font-bold text-blue-500">
+                  {getCurrentSettings().intervalTime}秒
+                </Text>
+              </View>
+              <Slider
+                value={[getCurrentSettings().intervalTime]}
+                onValueChange={(value) => updateCurrentSetting('intervalTime', value[0])}
+                min={1}
+                max={10}
+                step={1}
+                className="w-full"
+              />
+              <View className="flex justify-between">
+                <Text className="block text-xs text-gray-400">1秒</Text>
+                <Text className="block text-xs text-gray-400">5秒</Text>
+                <Text className="block text-xs text-gray-400">10秒</Text>
+              </View>
+              <Text className="block text-xs text-gray-500">
+                单词/字之间的等待时间
               </Text>
             </View>
-            <Switch
-              checked={isShuffled}
-              onCheckedChange={setIsShuffled}
-            />
-          </View>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* 操作按钮 */}
-      <View className="space-y-3 mt-6">
-        <Button
-          className="w-full"
-          onClick={saveSettings}
-        >
-          <View className="flex items-center gap-2">
+        {/* 重复次数 */}
+        <Card className="shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-base">重复次数</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <View className="space-y-4">
+              <View className="flex justify-between items-center">
+                <Text className="block text-sm text-gray-600">重复次数</Text>
+                <Text className="block text-lg font-bold text-blue-500">
+                  {getCurrentSettings().repeatCount}次
+                </Text>
+              </View>
+              <Slider
+                value={[getCurrentSettings().repeatCount]}
+                onValueChange={(value) => updateCurrentSetting('repeatCount', value[0])}
+                min={1}
+                max={5}
+                step={1}
+                className="w-full"
+              />
+              <View className="flex justify-between">
+                <Text className="block text-xs text-gray-400">1次</Text>
+                <Text className="block text-xs text-gray-400">3次</Text>
+                <Text className="block text-xs text-gray-400">5次</Text>
+              </View>
+              <Text className="block text-xs text-gray-500">
+                每个单词/字重复读的次数
+              </Text>
+            </View>
+          </CardContent>
+        </Card>
+
+        {/* 重复间隔 */}
+        <Card className="shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-base">重复间隔</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <View className="space-y-4">
+              <View className="flex justify-between items-center">
+                <Text className="block text-sm text-gray-600">重复间隔</Text>
+                <Text className="block text-lg font-bold text-blue-500">
+                  {getCurrentSettings().repeatInterval}秒
+                </Text>
+              </View>
+              <Slider
+                value={[getCurrentSettings().repeatInterval]}
+                onValueChange={(value) => updateCurrentSetting('repeatInterval', value[0])}
+                min={0}
+                max={3}
+                step={1}
+                className="w-full"
+              />
+              <View className="flex justify-between">
+                <Text className="block text-xs text-gray-400">0秒</Text>
+                <Text className="block text-xs text-gray-400">1.5秒</Text>
+                <Text className="block text-xs text-gray-400">3秒</Text>
+              </View>
+              <Text className="block text-xs text-gray-500">
+                同一个单词/字重复读之间的间隔时间
+              </Text>
+            </View>
+          </CardContent>
+        </Card>
+
+        {/* 乱序播放 */}
+        <Card className="shadow-sm">
+          <CardContent className="p-4">
+            <View className="flex items-center justify-between">
+              <View>
+                <Text className="block text-sm font-medium text-gray-900 mb-1">
+                  乱序播放
+                </Text>
+                <Text className="block text-xs text-gray-500">
+                  随机打乱听写顺序
+                </Text>
+              </View>
+              <Switch
+                checked={getCurrentSettings().isShuffled}
+                onCheckedChange={(checked) => updateCurrentSetting('isShuffled', checked)}
+              />
+            </View>
+          </CardContent>
+        </Card>
+
+        {/* 操作按钮 */}
+        <View className="flex gap-3">
+          <Button
+            variant="outline"
+            className="flex-1 h-12"
+            onClick={resetSettings}
+          >
+            <RotateCcw size={18} color="#999" />
+            <Text className="block text-sm text-gray-600 ml-2">重置</Text>
+          </Button>
+          <Button
+            className="flex-1 h-12 bg-blue-500 hover:bg-blue-600"
+            onClick={saveSettings}
+          >
             <Save size={18} color="white" />
-            <Text className="block">保存设置</Text>
-          </View>
-        </Button>
-
-        <Button
-          variant="outline"
-          className="w-full"
-          onClick={resetSettings}
-        >
-          <View className="flex items-center gap-2">
-            <RotateCcw size={18} color="#4A90D9" />
-            <Text className="block">恢复默认</Text>
-          </View>
-        </Button>
-
-        <Button
-          variant="ghost"
-          className="w-full"
-          onClick={() => Taro.navigateBack()}
-        >
-          <Text className="block text-gray-600">返回</Text>
-        </Button>
+            <Text className="block text-sm text-white ml-2">保存设置</Text>
+          </Button>
+        </View>
       </View>
     </View>
   )

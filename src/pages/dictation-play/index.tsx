@@ -23,6 +23,7 @@ export default function DictationPlay() {
   const [repeatCount, setRepeatCount] = useState(2) // 每个词重复次数（默认2次）
   const [playInterval, setPlayInterval] = useState(3) // 词语间隔（秒）
   const [repeatInterval, setRepeatInterval] = useState(1) // 重复间隔（秒）
+  const [playbackRate, setPlaybackRate] = useState(1.0) // 播放速率（默认1.0x）
   const [currentRepeat, setCurrentRepeat] = useState(0) // 当前重复次数
   const [hasAutoStarted, setHasAutoStarted] = useState(false) // 是否已经自动开始播放
 
@@ -40,19 +41,28 @@ export default function DictationPlay() {
     repeatInterval: 1
   })
 
+  // 获取当前科目
+  const currentSubject = router.params?.subject || 'chinese'
+
   // 从本地存储加载听写设置
   useEffect(() => {
     const savedSettings = Taro.getStorageSync('dictationSettings')
     if (savedSettings) {
-      console.log('读取听写设置:', savedSettings)
-      setRepeatCount(savedSettings.repeatCount || 2)
-      setPlayInterval(savedSettings.intervalTime || 3)
-      setRepeatInterval(savedSettings.repeatInterval || 1)
-      playbackStateRef.current.repeatCount = savedSettings.repeatCount || 2
-      playbackStateRef.current.repeatInterval = savedSettings.repeatInterval || 1
-      // autoPlay 默认为 true，不从存储读取
+      console.log('读取听写设置:', savedSettings, '当前科目:', currentSubject)
+
+      // 根据当前科目读取对应的设置
+      const subjectSettings = currentSubject === 'chinese' ? savedSettings.chinese : savedSettings.english
+      if (subjectSettings) {
+        setRepeatCount(subjectSettings.repeatCount || 2)
+        setPlayInterval(subjectSettings.intervalTime || 3)
+        setRepeatInterval(subjectSettings.repeatInterval || 1)
+        setPlaybackRate(subjectSettings.playbackRate || 1.0)
+        playbackStateRef.current.repeatCount = subjectSettings.repeatCount || 2
+        playbackStateRef.current.repeatInterval = subjectSettings.repeatInterval || 1
+      }
     }
-  }, [])
+    // autoPlay 默认为 true，不从存储读取
+  }, [currentSubject])
 
   // 获取当前词语
   const currentWord = words[currentWordIndex]
@@ -274,6 +284,7 @@ export default function DictationPlay() {
 
       const audio = Taro.createInnerAudioContext()
       audio.src = audioUri
+      audio.playbackRate = playbackRate // 设置播放速率
 
       // 播放开始
       audio.onCanplay(() => {
