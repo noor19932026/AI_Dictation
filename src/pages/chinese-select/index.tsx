@@ -205,7 +205,7 @@ export default function ChineseSelect() {
           >
             <View>
               <Text className="block text-sm font-medium text-gray-900 mb-1">
-                二类字（识字表）
+                识字表
               </Text>
               <Text className="block text-xs text-gray-500">
                 要求会认读，共约 {selectedUnits.length * 20} 个词
@@ -222,7 +222,7 @@ export default function ChineseSelect() {
           >
             <View>
               <Text className="block text-sm font-medium text-gray-900 mb-1">
-                一类字（写字表）
+                写字表
               </Text>
               <Text className="block text-xs text-gray-500">
                 要求会写，共约 {selectedUnits.length * 10} 个词
