@@ -83,17 +83,19 @@ export default function DictationResult() {
         const unitInfo = Taro.getStorageSync('currentUnit') || {}
         const unit = unitInfo.units || unitInfo.unit || ''
 
-        // 创建历史记录项
+        // 创建历史记录项，使用当前页面的 subject 状态
         const historyItem: DictationHistoryItem = {
           id: `history_${Date.now()}`,
           date: new Date().toISOString(),
-          subject: params.subject || 'chinese',
+          subject: subject as 'chinese' | 'english',
           words: wordList.map(w => w.word),
           unit,
           totalWords: wordList.length,
           grade: unitInfo.grade || '1',
           semester: unitInfo.semester || 'up'
         }
+
+        console.log('保存历史记录:', historyItem)
 
         // 读取现有历史记录
         const existingHistory = Taro.getStorageSync('dictationHistory') || []
@@ -104,7 +106,7 @@ export default function DictationResult() {
         // 保存到本地存储
         Taro.setStorageSync('dictationHistory', newHistory)
 
-        console.log('保存历史记录成功:', historyItem)
+        console.log('历史记录已保存')
       } catch (error) {
         console.error('保存历史记录失败:', error)
       }
