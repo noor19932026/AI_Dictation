@@ -4,6 +4,14 @@ import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ArrowLeft, Calendar, FileText } from 'lucide-react-taro'
 
+interface DictationError {
+  word: string
+  pinyin: string
+  subject: string
+  type?: string
+  addedAt: string
+}
+
 interface DictationHistoryItem {
   id: string
   date: string
@@ -43,10 +51,12 @@ const formatUnitInfo = (item: DictationHistoryItem): string => {
 
 export default function HistoryDetailPage() {
   const [historyItem, setHistoryItem] = useState<DictationHistoryItem | null>(null)
+  const [errorWords, setErrorWords] = useState<Set<string>>(new Set())
 
   // 页面加载时读取历史详情
   useEffect(() => {
     loadDetail()
+    loadErrorBook()
   }, [])
 
   // 读取历史详情
@@ -70,6 +80,19 @@ export default function HistoryDetailPage() {
         title: '数据加载失败',
         icon: 'none'
       })
+    }
+  }
+
+  // 读取错词本
+  const loadErrorBook = () => {
+    try {
+      const errorList: DictationError[] = Taro.getStorageSync('dictationErrors') || []
+      // 创建一个 Set 来快速判断词是否在错词本中
+      const errorWordSet = new Set(errorList.map(item => item.word))
+      setErrorWords(errorWordSet)
+      console.log('错词本词数:', errorWordSet.size)
+    } catch (error) {
+      console.error('读取错词本失败:', error)
     }
   }
 
@@ -139,18 +162,35 @@ export default function HistoryDetailPage() {
       {/* 词单列表 */}
       <Card className="mx-4 mb-4 shadow-sm">
         <CardHeader>
-          <CardTitle className="text-base">词单列表</CardTitle>
+          <CardTitle className="text-base">
+            词单列表
+            {errorWords.size > 0 && (
+              <Text className="text-xs text-red-500 ml-2 font-normal">
+                红色标记为已加入错词本
+              </Text>
+            )}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <View style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {historyItem.words.map((word, index) => (
-              <View
-                key={index}
-                className="bg-gray-50 rounded-lg px-4 py-3"
-              >
-                <Text className="block text-base text-gray-900">{word}</Text>
-              </View>
-            ))}
+            {historyItem.words.map((word, index) => {
+              const isErrorWord = errorWords.has(word)
+              return (
+                <View
+                  key={index}
+                  className={`rounded-lg px-4 py-3 ${isErrorWord ? 'bg-red-50 border-2 border-red-200' : 'bg-gray-50'}`}
+                >
+                  <Text className={`text-base ${isErrorWord ? 'text-red-500 font-semibold' : 'text-gray-900'}`}>
+                    {word}
+                  </Text>
+                  {isErrorWord && (
+                    <Text className="block text-xs text-red-400 mt-1">
+                      已加入错词本
+                    </Text>
+                  )}
+                </View>
+              )
+            })}
           </View>
         </CardContent>
       </Card>
