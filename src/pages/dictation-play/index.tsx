@@ -424,8 +424,12 @@ export default function DictationPlay() {
       content: '确定要结束听写吗？',
       success: (res) => {
         if (res.confirm) {
+          // 保存词单到本地存储
+          Taro.setStorageSync('dictationResultWords', words)
+
+          // 跳转到结果页面，传递subject参数
           Taro.navigateTo({
-            url: '/pages/dictation-result/index'
+            url: `/pages/dictation-result/index?subject=${currentSubject}`
           })
         }
       }

@@ -126,7 +126,7 @@ export default function DictationResult() {
       .filter((_, index) => selectedErrors.has(index))
       .map(word => ({
         ...word,
-        subject,
+        subject: subject as 'chinese' | 'english', // 强制使用当前页面的subject，确保分类正确
         addedAt: new Date().toISOString()
       }))
 
