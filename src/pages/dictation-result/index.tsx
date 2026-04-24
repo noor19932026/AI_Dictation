@@ -142,7 +142,8 @@ export default function DictationResult() {
             unit: unit,
             createdAt: new Date().toISOString(),
             type: w.type,
-            accent: finalSubject === 'english' ? accent : undefined
+            accent: finalSubject === 'english' ? accent : undefined,
+            historyId: historyItem.id  // 关联听写历史记录 ID
           }))
 
           console.log('准备保存到我的单词:', myWords)

@@ -5,7 +5,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { BookOpen, Calendar, SlidersHorizontal } from 'lucide-react-taro'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { BookOpen, Calendar, SlidersHorizontal, List, LayoutGrid } from 'lucide-react-taro'
 
 interface MyWord {
   word: string
@@ -20,12 +21,26 @@ interface MyWord {
   createdAt: string
   type?: string
   accent?: string
+  historyId: string  // 关联的听写历史记录 ID
+}
+
+interface HistoryGroup {
+  historyId: string
+  words: MyWord[]
+  subject: 'chinese' | 'english'
+  grade: string
+  semester: 'up' | 'down'
+  version: string
+  unit: string
+  createdAt: string
+  wordCount: number
 }
 
 export default function MyWordsPage() {
   const [words, setWords] = useState<MyWord[]>([])
   const [filteredWords, setFilteredWords] = useState<MyWord[]>([])
   const [selectedTab, setSelectedTab] = useState<'all' | 'chinese' | 'english'>('all')
+  const [displayMode, setDisplayMode] = useState<'word' | 'history'>('word')  // 展示方式：单词卡片/听写记录
   const [showFilters, setShowFilters] = useState(false)
 
   // 筛选条件
@@ -93,10 +108,43 @@ export default function MyWordsPage() {
     setStats({ total, chinese, english })
   }
 
+  // 按听写记录分组（用于听写记录展示方式）
+  const groupByHistory = (wordList: MyWord[]): HistoryGroup[] => {
+    const groups = new Map<string, MyWord[]>()
+
+    wordList.forEach(word => {
+      const historyId = word.historyId
+      if (!groups.has(historyId)) {
+        groups.set(historyId, [])
+      }
+      groups.get(historyId)!.push(word)
+    })
+
+    // 转换为数组，并按创建时间倒序排列
+    const groupedArray = Array.from(groups.entries()).map(([historyId, groupWords]) => ({
+      historyId,
+      words: groupWords,
+      // 使用该组中第一个单词的信息（所有同组单词的这些信息应该相同）
+      subject: groupWords[0].subject,
+      grade: groupWords[0].grade,
+      semester: groupWords[0].semester,
+      version: groupWords[0].version,
+      unit: groupWords[0].unit,
+      createdAt: groupWords[0].createdAt,
+      // 获取词数
+      wordCount: groupWords.length
+    }))
+
+    // 按创建时间倒序排序
+    groupedArray.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+
+    return groupedArray
+  }
+
   // 应用筛选
   useEffect(() => {
     applyFilters()
-  }, [selectedTab, filterGrade, filterSemester, filterVersion, filterUnit, filterDate, words])
+  }, [selectedTab, filterGrade, filterSemester, filterVersion, filterUnit, filterDate, displayMode, words])
 
   // 应用筛选条件
   const applyFilters = () => {
@@ -272,6 +320,24 @@ export default function MyWordsPage() {
         </CardContent>
       </Card>
 
+      {/* 展示方式切换 */}
+      <Card className="mx-4 mb-4 shadow-sm">
+        <CardContent className="p-4">
+          <View className="flex justify-center">
+            <ToggleGroup type="single" value={displayMode} onValueChange={(value: any) => value && setDisplayMode(value)}>
+              <ToggleGroupItem value="word" className="flex-1">
+                <LayoutGrid size={16} color="#666" />
+                <Text className="block text-sm ml-2">单词卡片</Text>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="history" className="flex-1">
+                <List size={16} color="#666" />
+                <Text className="block text-sm ml-2">听写记录</Text>
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </View>
+        </CardContent>
+      </Card>
+
       {/* 筛选按钮 */}
       <View className="px-4 mb-4">
         <Button
@@ -412,103 +478,180 @@ export default function MyWordsPage() {
         </Card>
       ) : (
         <View className="px-4 pb-4">
-          {filteredWords.map((word, index) => (
-            <Card key={index} className="mb-3 shadow-sm">
-              <CardContent className="p-4">
-                <View className="flex items-start justify-between">
-                  <View className="flex-1">
-                    {/* 单词 */}
-                    <Text className="block text-lg font-bold text-gray-900 mb-1">
-                      {word.word}
-                    </Text>
-
-                    {/* 拼音/音标 */}
-                    {word.subject === 'chinese' && word.pinyin && (
-                      <Text className="block text-sm text-gray-500 mb-2">
-                        {word.pinyin}
+          {displayMode === 'word' ? (
+            // 单词卡片展示方式
+            filteredWords.map((word, index) => (
+              <Card key={index} className="mb-3 shadow-sm">
+                <CardContent className="p-4">
+                  <View className="flex items-start justify-between">
+                    <View className="flex-1">
+                      {/* 单词 */}
+                      <Text className="block text-lg font-bold text-gray-900 mb-1">
+                        {word.word}
                       </Text>
-                    )}
-                    {word.subject === 'english' && word.phonetic && (
-                      <Text className="block text-sm text-gray-500 mb-2">
-                        {word.phonetic}
-                      </Text>
-                    )}
 
-                    {/* 翻译（英语） */}
-                    {word.subject === 'english' && word.translation && (
-                      <Text className="block text-sm text-gray-600 mb-2">
-                        {word.translation}
-                      </Text>
-                    )}
-
-                    {/* 详细信息 */}
-                    <View className="flex flex-wrap gap-2 mt-2">
-                      {/* 科目 */}
-                      <View className="bg-blue-100 rounded-full px-2 py-1">
-                        <Text className="block text-xs text-blue-700">
-                          {word.subject === 'chinese' ? '语文' : '英语'}
+                      {/* 拼音/音标 */}
+                      {word.subject === 'chinese' && word.pinyin && (
+                        <Text className="block text-sm text-gray-500 mb-2">
+                          {word.pinyin}
                         </Text>
-                      </View>
-
-                      {/* 年级 */}
-                      <View className="bg-gray-100 rounded-full px-2 py-1">
-                        <Text className="block text-xs text-gray-600">
-                          {word.grade}年级
+                      )}
+                      {word.subject === 'english' && word.phonetic && (
+                        <Text className="block text-sm text-gray-500 mb-2">
+                          {word.phonetic}
                         </Text>
-                      </View>
-
-                      {/* 学期 */}
-                      <View className="bg-gray-100 rounded-full px-2 py-1">
-                        <Text className="block text-xs text-gray-600">
-                          {word.semester === 'up' ? '上册' : '下册'}
-                        </Text>
-                      </View>
-
-                      {/* 教材 */}
-                      <View className="bg-gray-100 rounded-full px-2 py-1">
-                        <Text className="block text-xs text-gray-600">
-                          {formatVersion(word.version)}
-                        </Text>
-                      </View>
-
-                      {/* 单元 */}
-                      <View className="bg-gray-100 rounded-full px-2 py-1">
-                        <Text className="block text-xs text-gray-600">
-                          {formatUnit(word.unit)}
-                        </Text>
-                      </View>
-
-                      {/* 类型（语文） */}
-                      {word.subject === 'chinese' && word.type && (
-                        <View className="bg-green-100 rounded-full px-2 py-1">
-                          <Text className="block text-xs text-green-700">
-                            {getTypeName(word.type)}
-                          </Text>
-                        </View>
                       )}
 
-                      {/* 口音（英语） */}
-                      {word.subject === 'english' && word.accent && (
-                        <View className="bg-orange-100 rounded-full px-2 py-1">
-                          <Text className="block text-xs text-orange-700">
-                            {getAccentName(word.accent)}
+                      {/* 翻译（英语） */}
+                      {word.subject === 'english' && word.translation && (
+                        <Text className="block text-sm text-gray-600 mb-2">
+                          {word.translation}
+                        </Text>
+                      )}
+
+                      {/* 详细信息 */}
+                      <View className="flex flex-wrap gap-2 mt-2">
+                        {/* 科目 */}
+                        <View className="bg-blue-100 rounded-full px-2 py-1">
+                          <Text className="block text-xs text-blue-700">
+                            {word.subject === 'chinese' ? '语文' : '英语'}
                           </Text>
                         </View>
-                      )}
+
+                        {/* 年级 */}
+                        <View className="bg-gray-100 rounded-full px-2 py-1">
+                          <Text className="block text-xs text-gray-600">
+                            {word.grade}年级
+                          </Text>
+                        </View>
+
+                        {/* 学期 */}
+                        <View className="bg-gray-100 rounded-full px-2 py-1">
+                          <Text className="block text-xs text-gray-600">
+                            {word.semester === 'up' ? '上册' : '下册'}
+                          </Text>
+                        </View>
+
+                        {/* 教材 */}
+                        <View className="bg-gray-100 rounded-full px-2 py-1">
+                          <Text className="block text-xs text-gray-600">
+                            {formatVersion(word.version)}
+                          </Text>
+                        </View>
+
+                        {/* 单元 */}
+                        <View className="bg-gray-100 rounded-full px-2 py-1">
+                          <Text className="block text-xs text-gray-600">
+                            {formatUnit(word.unit)}
+                          </Text>
+                        </View>
+
+                        {/* 类型（语文） */}
+                        {word.subject === 'chinese' && word.type && (
+                          <View className="bg-green-100 rounded-full px-2 py-1">
+                            <Text className="block text-xs text-green-700">
+                              {getTypeName(word.type)}
+                            </Text>
+                          </View>
+                        )}
+
+                        {/* 口音（英语） */}
+                        {word.subject === 'english' && word.accent && (
+                          <View className="bg-orange-100 rounded-full px-2 py-1">
+                            <Text className="block text-xs text-orange-700">
+                              {getAccentName(word.accent)}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+
+                      {/* 学习时间 */}
+                      <View className="flex items-center gap-1 mt-3">
+                        <Calendar size={14} color="#999" />
+                        <Text className="block text-xs text-gray-400">
+                          {formatDate(word.createdAt)}
+                        </Text>
+                      </View>
                     </View>
-
-                    {/* 学习时间 */}
-                    <View className="flex items-center gap-1 mt-3">
-                      <Calendar size={14} color="#999" />
-                      <Text className="block text-xs text-gray-400">
-                        {formatDate(word.createdAt)}
+                  </View>
+                </CardContent>
+              </Card>
+            ))
+          ) : (
+            // 听写记录展示方式
+            groupByHistory(filteredWords).map((group, index) => (
+              <Card key={index} className="mb-4 shadow-sm">
+                {/* 卡片顶部：年级、学期、教材、单元 */}
+                <View className="bg-gray-50 px-4 py-3 border-b border-gray-200">
+                  <View className="flex flex-wrap gap-2">
+                    <View className="bg-blue-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-blue-700">
+                        {group.subject === 'chinese' ? '语文' : '英语'}
+                      </Text>
+                    </View>
+                    <View className="bg-gray-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-gray-600">
+                        {group.grade}年级
+                      </Text>
+                    </View>
+                    <View className="bg-gray-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-gray-600">
+                        {group.semester === 'up' ? '上册' : '下册'}
+                      </Text>
+                    </View>
+                    <View className="bg-gray-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-gray-600">
+                        {formatVersion(group.version)}
+                      </Text>
+                    </View>
+                    <View className="bg-gray-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-gray-600">
+                        {formatUnit(group.unit)}
+                      </Text>
+                    </View>
+                    <View className="bg-green-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-green-700">
+                        {group.wordCount}词
                       </Text>
                     </View>
                   </View>
                 </View>
-              </CardContent>
-            </Card>
-          ))}
+
+                {/* 卡片内容：单词列表 */}
+                <CardContent className="p-4">
+                  <View className="flex flex-wrap gap-2">
+                    {group.words.map((word, wordIndex) => (
+                      <View key={wordIndex} className="bg-gray-100 rounded-lg px-3 py-2">
+                        <Text className="block text-sm font-medium text-gray-900">
+                          {word.word}
+                        </Text>
+                        {word.subject === 'chinese' && word.pinyin && (
+                          <Text className="block text-xs text-gray-500 mt-1">
+                            {word.pinyin}
+                          </Text>
+                        )}
+                        {word.subject === 'english' && word.phonetic && (
+                          <Text className="block text-xs text-gray-500 mt-1">
+                            {word.phonetic}
+                          </Text>
+                        )}
+                      </View>
+                    ))}
+                  </View>
+                </CardContent>
+
+                {/* 卡片底部：时间 */}
+                <View className="bg-gray-50 px-4 py-2 border-t border-gray-200">
+                  <View className="flex items-center gap-1">
+                    <Calendar size={12} color="#999" />
+                    <Text className="block text-xs text-gray-400">
+                      {formatDate(group.createdAt)}
+                    </Text>
+                  </View>
+                </View>
+              </Card>
+            ))
+          )}
         </View>
       )}
     </View>
