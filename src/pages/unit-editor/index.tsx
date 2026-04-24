@@ -139,6 +139,9 @@ export default function UnitEditorPage() {
         icon: 'success'
       })
 
+      // 触发事件通知上一页刷新
+      Taro.eventCenter.trigger('lexiconDataChanged', { lexiconId: updatedLexicon.id })
+
       // 返回上一页
       setTimeout(() => {
         Taro.navigateBack()

@@ -1,5 +1,5 @@
 import { View, Text } from '@tarojs/components'
-import Taro from '@tarojs/taro'
+import Taro, { useDidShow } from '@tarojs/taro'
 import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -36,6 +36,11 @@ export default function CustomLexiconPage() {
   useEffect(() => {
     loadLexicons()
   }, [])
+
+  // 页面显示时重新加载数据（从其他页面返回时）
+  useDidShow(() => {
+    loadLexicons()
+  })
 
   // 读取词库列表
   const loadLexicons = () => {
