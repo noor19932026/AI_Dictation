@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Clock, ChevronRight, FileText, List, LayoutGrid, Calendar } from 'lucide-react-taro'
+import { Clock, ChevronRight, FileText, List, LayoutGrid, Calendar, History } from 'lucide-react-taro'
 
 interface DictationHistoryItem {
   id: string
@@ -36,6 +36,12 @@ interface WordCard {
   unit: string
   createdAt: string
   historyId: string
+}
+
+interface DictationStats {
+  total: number
+  chinese: number
+  english: number
 }
 
 // 格式化单元信息显示
@@ -73,6 +79,11 @@ export default function HistoryPage() {
   const [historyList, setHistoryList] = useState<DictationHistoryItem[]>([])
   const [selectedTab, setSelectedTab] = useState('more')
   const [displayMode, setDisplayMode] = useState<'history' | 'word'>('history')  // 展示方式：听写记录/单词卡片
+  const [stats, setStats] = useState<DictationStats>({
+    total: 0,
+    chinese: 0,
+    english: 0
+  })
 
   // 时间分类标签
   const tabs = [
@@ -98,9 +109,18 @@ export default function HistoryPage() {
       const historyData = Taro.getStorageSync('dictationHistory') || []
       setHistoryList(historyData)
       filterHistory(selectedTab)
+      calculateStats(historyData)
     } catch (error) {
       console.error('读取历史记录失败:', error)
     }
+  }
+
+  // 计算统计数据
+  const calculateStats = (allHistory: DictationHistoryItem[]) => {
+    const total = allHistory.length
+    const chinese = allHistory.filter(item => item.subject === 'chinese').length
+    const english = allHistory.filter(item => item.subject === 'english').length
+    setStats({ total, chinese, english })
   }
 
   // 按时间筛选历史记录
@@ -303,35 +323,69 @@ export default function HistoryPage() {
     <View className="min-h-screen bg-gray-50">
       {/* 标题栏 */}
       <View className="bg-white border-b border-gray-200 px-4 py-4">
-        <Text className="block text-lg font-bold text-gray-900">听写历史</Text>
+        <View className="flex items-center gap-3">
+          <History size={24} color="#4A90D9" />
+          <Text className="text-lg font-bold text-gray-900">听写历史</Text>
+        </View>
+        <Text className="text-sm text-gray-500 mt-1">
+          查看你的听写记录
+        </Text>
       </View>
 
-      {/* 时间分类标签 */}
-      <View className="bg-white px-2 py-3 mb-4">
-        <View style={{ display: 'flex', flexDirection: 'row', gap: '8px', overflowX: 'auto' }}>
-          {tabs.map((tab) => (
-            <View
-              key={tab.key}
-              className={`px-4 py-2 rounded-full flex-shrink-0 ${
-                selectedTab === tab.key
-                  ? 'bg-blue-500'
-                  : 'bg-gray-100'
-              }`}
-              onClick={() => setSelectedTab(tab.key)}
-            >
-              <Text
-                className={`text-sm ${
-                  selectedTab === tab.key
-                    ? 'text-white font-semibold'
-                    : 'text-gray-600'
-                }`}
-              >
-                {tab.label}
+      {/* 统计卡片 */}
+      <Card className="m-4 shadow-sm">
+        <CardContent className="p-4">
+          <View className="flex justify-around">
+            <View className="text-center">
+              <Text className="block text-2xl font-bold text-blue-500">
+                {stats.total}
               </Text>
+              <Text className="block text-xs text-gray-500 mt-1">总次数</Text>
             </View>
-          ))}
-        </View>
-      </View>
+            <View className="text-center">
+              <Text className="block text-2xl font-bold text-green-500">
+                {stats.chinese}
+              </Text>
+              <Text className="block text-xs text-gray-500 mt-1">语文</Text>
+            </View>
+            <View className="text-center">
+              <Text className="block text-2xl font-bold text-orange-500">
+                {stats.english}
+              </Text>
+              <Text className="block text-xs text-gray-500 mt-1">英语</Text>
+            </View>
+          </View>
+        </CardContent>
+      </Card>
+
+      {/* 时间分类标签 */}
+      <Card className="mx-4 mb-4 shadow-sm">
+        <CardContent className="p-4">
+          <View style={{ display: 'flex', flexDirection: 'row', gap: '8px', overflowX: 'auto' }}>
+            {tabs.map((tab) => (
+              <View
+                key={tab.key}
+                className={`px-4 py-2 rounded-full flex-shrink-0 ${
+                  selectedTab === tab.key
+                    ? 'bg-blue-500'
+                    : 'bg-gray-100'
+                }`}
+                onClick={() => setSelectedTab(tab.key)}
+              >
+                <Text
+                  className={`text-sm ${
+                    selectedTab === tab.key
+                      ? 'text-white font-semibold'
+                      : 'text-gray-600'
+                  }`}
+                >
+                  {tab.label}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </CardContent>
+      </Card>
 
       {/* 展示方式切换（仅"全部"分类显示） */}
       {selectedTab === 'more' && historyList.length > 0 && (
