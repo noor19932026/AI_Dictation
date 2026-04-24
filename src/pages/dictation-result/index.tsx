@@ -20,10 +20,18 @@ interface DictationHistoryItem {
   date: string
   subject: 'chinese' | 'english'
   words: string[]
+  wordDetails?: Array<{
+    word: string
+    pinyin?: string
+    phonetic?: string
+    translation?: string
+  }>
+  errorWords?: string[]  // 加入错题本的单词列表
   unit?: string
   totalWords: number
   grade?: string
   semester?: string
+  version?: string
 }
 
 interface MyWord {
@@ -98,16 +106,28 @@ export default function DictationResult() {
         // 检查是否为自定义听写模式（自选词、错词听写）
         const isCustomMode = params.mode === 'custom'
 
+        // 获取 URL 参数中的其他信息（需要提前获取以便在 historyItem 中使用）
+        const routerParams = (currentPage as any).options || {}
+        const version = routerParams.version || 'pep'
+
         // 创建历史记录项，直接使用 finalSubject（避免闭包问题）
         const historyItem: DictationHistoryItem = {
           id: `history_${Date.now()}`,
           date: new Date().toISOString(),
           subject: finalSubject,
           words: wordList.map(w => w.word),
+          wordDetails: wordList.map(w => ({
+            word: w.word,
+            pinyin: w.pinyin,
+            phonetic: w.phonetic,
+            translation: w.translation
+          })),
+          errorWords: [],  // 初始为空，保存错词时更新
           unit: isCustomMode ? undefined : (unitInfo.units || unitInfo.unit || ''),  // 自定义模式不显示单元
           totalWords: wordList.length,
           grade: isCustomMode ? undefined : (unitInfo.grade || '1'),  // 自定义模式不显示年级
-          semester: isCustomMode ? undefined : (unitInfo.semester || 'up')  // 自定义模式不显示学期
+          semester: isCustomMode ? undefined : (unitInfo.semester || 'up'),  // 自定义模式不显示学期
+          version: isCustomMode ? undefined : version
         }
 
         console.log('保存历史记录:', historyItem)
@@ -122,13 +142,14 @@ export default function DictationResult() {
         // 保存到本地存储
         Taro.setStorageSync('dictationHistory', newHistory)
 
+        // 保存当前历史记录ID，用于更新errorWords
+        Taro.setStorageSync('currentHistoryId', historyItem.id)
+
         console.log('历史记录已保存，总数:', newHistory.length)
 
         // 保存单词到"我的单词"
         try {
           // 获取 URL 参数中的其他信息
-          const routerParams = (currentPage as any).options || {}
-          const version = routerParams.version || 'pep'
           const accent = routerParams.accent || 'us'
 
           // 转换为"我的单词"格式
@@ -230,6 +251,32 @@ export default function DictationResult() {
 
     // 保存到本地存储
     Taro.setStorageSync('dictationErrors', uniqueErrors)
+
+    // 更新历史记录的 errorWords 字段
+    try {
+      const existingHistory = Taro.getStorageSync('dictationHistory') || []
+      const currentHistoryId = Taro.getStorageSync('currentHistoryId')
+
+      if (currentHistoryId) {
+        const updatedHistory = existingHistory.map((item: DictationHistoryItem) => {
+          if (item.id === currentHistoryId) {
+            return {
+              ...item,
+              errorWords: errorWords.map(w => w.word)
+            }
+          }
+          return item
+        })
+
+        Taro.setStorageSync('dictationHistory', updatedHistory)
+        console.log('历史记录已更新，错词数量:', errorWords.length)
+      }
+
+      // 清理临时存储
+      Taro.removeStorageSync('currentHistoryId')
+    } catch (error) {
+      console.error('更新历史记录失败:', error)
+    }
 
     console.log('保存错词:', errorWords.length, '个')
     console.log('保存后的错词本:', uniqueErrors)

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Clock, ChevronRight, FileText, List, LayoutGrid, Calendar, History } from 'lucide-react-taro'
+import { Clock, List, LayoutGrid, Calendar, History } from 'lucide-react-taro'
 
 interface DictationHistoryItem {
   id: string
@@ -17,6 +17,7 @@ interface DictationHistoryItem {
     phonetic?: string
     translation?: string
   }>
+  errorWords?: string[]  // 加入错题本的单词列表
   unit?: string
   totalWords: number
   grade?: string
@@ -42,37 +43,6 @@ interface DictationStats {
   total: number
   chinese: number
   english: number
-}
-
-// 格式化单元信息显示
-const formatUnitInfo = (item: DictationHistoryItem): string => {
-  const subjectText = item.subject === 'chinese' ? '语文' : '英语'
-
-  // 检查是否为自定义模式（自选词或错词听写）
-  if (item.grade === 'custom' || !item.unit) {
-    return `${subjectText} 自选听写`
-  }
-
-  // 年级显示
-  const gradeText = item.grade ? `${item.grade}年级` : ''
-
-  // 学期显示
-  const semesterText = item.semester === 'up' ? '上' : item.semester === 'down' ? '下' : ''
-
-  // 单元显示
-  let unitText = ''
-  if (item.unit) {
-    // 检查是否包含逗号（多单元）
-    if (item.unit.includes(',')) {
-      unitText = `${item.unit}单元`
-    } else {
-      unitText = `第${item.unit}单元`
-    }
-  }
-
-  // 组合显示
-  const parts = [subjectText, gradeText, semesterText, unitText].filter(p => p)
-  return parts.join(' ')
 }
 
 export default function HistoryPage() {
@@ -159,6 +129,7 @@ export default function HistoryPage() {
       }
 
       setHistoryList(filtered)
+      calculateStats(allHistory)  // 统计基于所有记录
     } catch (error) {
       console.error('筛选历史记录失败:', error)
     }
@@ -247,16 +218,6 @@ export default function HistoryPage() {
 
     // 按创建时间倒序排列
     return wordCards.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-  }
-
-  // 查看历史记录详情
-  const viewDetail = (item: DictationHistoryItem) => {
-    // 将词单信息存储，跳转到详情页面
-    Taro.setStorageSync('historyDetail', item)
-
-    Taro.navigateTo({
-      url: '/pages/history-detail/index'
-    })
   }
 
   // 清空历史记录
@@ -502,36 +463,127 @@ export default function HistoryPage() {
         </View>
       ) : (
         // 听写记录展示方式（默认方式）
-        <View style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {historyList.map((item) => (
-            <Card
-              key={item.id}
-              className="shadow-sm cursor-pointer hover:shadow-md transition-shadow"
-              onClick={() => viewDetail(item)}
-            >
-              <CardContent className="p-4">
-                <View className="flex items-center justify-between">
-                  <View style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-                    <View className="bg-blue-100 rounded-lg p-2 mt-1">
-                      <FileText size={20} color="#4A90D9" />
-                    </View>
-                    <View>
-                      <Text className="block text-base font-semibold text-gray-900 mb-1">
-                        {formatUnitInfo(item)}
-                      </Text>
-                      <Text className="block text-xs text-gray-500 mb-1">
-                        {formatDate(item.date)} {formatTime(item.date)}
-                      </Text>
-                      <View style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Text className="block text-xs text-gray-600">
-                          {item.totalWords} 个词
-                        </Text>
-                      </View>
-                    </View>
+        <View className="px-4 pb-4">
+          {historyList.map((item, _index) => (
+            <Card key={item.id} className="mb-4 shadow-sm">
+              {/* 卡片顶部：年级、学期、教材、单元 */}
+              <View className="bg-gray-50 px-4 py-3 border-b border-gray-200">
+                <View className="flex flex-wrap gap-2">
+                  <View className="bg-blue-100 rounded-full px-2 py-1">
+                    <Text className="block text-xs text-blue-700">
+                      {item.subject === 'chinese' ? '语文' : '英语'}
+                    </Text>
                   </View>
-                  <ChevronRight size={20} color="#999" />
+                  {item.grade && (
+                    <View className="bg-gray-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-gray-600">
+                        {formatGrade(item.grade)}
+                      </Text>
+                    </View>
+                  )}
+                  {item.semester && (
+                    <View className="bg-gray-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-gray-600">
+                        {item.semester === 'up' ? '上册' : '下册'}
+                      </Text>
+                    </View>
+                  )}
+                  {item.version && (
+                    <View className="bg-gray-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-gray-600">
+                        {formatVersion(item.version)}
+                      </Text>
+                    </View>
+                  )}
+                  {item.unit && (
+                    <View className="bg-gray-100 rounded-full px-2 py-1">
+                      <Text className="block text-xs text-gray-600">
+                        {formatUnit(item.unit)}
+                      </Text>
+                    </View>
+                  )}
+                  <View className="bg-green-100 rounded-full px-2 py-1">
+                    <Text className="block text-xs text-green-700">
+                      {item.totalWords}词
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* 卡片内容：单词列表 */}
+              <CardContent className="p-4">
+                <View className="flex flex-wrap gap-2">
+                  {item.wordDetails && item.wordDetails.length > 0 ? (
+                    // 优先使用详细信息
+                    item.wordDetails.map((word, _wordIndex) => {
+                      const isError = item.errorWords && item.errorWords.includes(word.word)
+                      return (
+                        <View
+                          key={word.word}
+                          className={`rounded-lg px-3 py-2 ${
+                            isError ? 'bg-red-50 border border-red-200' : 'bg-gray-100'
+                          }`}
+                        >
+                          <Text className="block text-sm font-medium text-gray-900">
+                            {word.word}
+                          </Text>
+                          {item.subject === 'chinese' && word.pinyin && (
+                            <Text className="block text-xs text-gray-500 mt-1">
+                              {word.pinyin}
+                            </Text>
+                          )}
+                          {item.subject === 'english' && word.phonetic && (
+                            <Text className="block text-xs text-gray-500 mt-1">
+                              {word.phonetic}
+                            </Text>
+                          )}
+                          {item.subject === 'english' && word.translation && (
+                            <Text className="block text-xs text-gray-500 mt-1">
+                              {word.translation}
+                            </Text>
+                          )}
+                        </View>
+                      )
+                    })
+                  ) : (
+                    // 如果没有详细信息，使用普通单词数组
+                    item.words.map((word, _wordIndex) => {
+                      const isError = item.errorWords && item.errorWords.includes(word)
+                      return (
+                        <View
+                          key={word}
+                          className={`rounded-lg px-3 py-2 ${
+                            isError ? 'bg-red-50 border border-red-200' : 'bg-gray-100'
+                          }`}
+                        >
+                          <Text className="block text-sm font-medium text-gray-900">
+                            {word}
+                          </Text>
+                        </View>
+                      )
+                    })
+                  )}
                 </View>
               </CardContent>
+
+              {/* 卡片底部：时间 */}
+              <View className="bg-gray-50 px-4 py-2 border-t border-gray-200">
+                <View className="flex items-center justify-between">
+                  <View className="flex items-center gap-1">
+                    <Calendar size={12} color="#999" />
+                    <Text className="block text-xs text-gray-400">
+                      {formatDate(item.date)} {formatTime(item.date)}
+                    </Text>
+                  </View>
+                  {item.errorWords && item.errorWords.length > 0 && (
+                    <View className="flex items-center gap-1">
+                      <Text className="block text-xs text-red-500">
+                        {item.errorWords.length}个错词
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </View>
             </Card>
           ))}
         </View>
