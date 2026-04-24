@@ -56,7 +56,7 @@ export default function HistoryPage() {
     { key: 'today', label: '今日听写' },
     { key: 'yesterday', label: '昨日听写' },
     { key: 'week', label: '近一周' },
-    { key: 'more', label: '更多' }
+    { key: 'more', label: '全部' }
   ]
 
   // 页面加载时读取历史记录
