@@ -27,6 +27,11 @@ interface DictationHistoryItem {
 const formatUnitInfo = (item: DictationHistoryItem): string => {
   const subjectText = item.subject === 'chinese' ? '语文' : '英语'
 
+  // 检查是否为自定义模式（自选词或错词听写）
+  if (item.grade === 'custom' || !item.unit) {
+    return `${subjectText} 自选听写`
+  }
+
   // 年级显示
   const gradeText = item.grade ? `${item.grade}年级` : ''
 
