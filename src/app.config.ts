@@ -9,7 +9,8 @@ export default defineAppConfig({
     'pages/settings/index',
     'pages/history/index',
     'pages/history-detail/index',
-    'pages/word-select/index'
+    'pages/word-select/index',
+    'pages/my-words/index'
   ],
   window: {
     backgroundTextStyle: 'light',

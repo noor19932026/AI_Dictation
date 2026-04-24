@@ -95,6 +95,13 @@ export default function Index() {
     })
   }
 
+  // 跳转到我的单词
+  const goToMyWords = () => {
+    Taro.navigateTo({
+      url: '/pages/my-words/index'
+    })
+  }
+
   // 格式化时间
   const formatTime = (dateString: string) => {
     const date = new Date(dateString)
@@ -169,14 +176,14 @@ export default function Index() {
             </View>
           </Button>
 
-          {/* 我的词单按钮 */}
+          {/* 我的单词按钮 */}
           <Button
             className="flex-1 h-24 bg-white border border-gray-200 text-gray-700"
-            onClick={() => Taro.showToast({ title: '词单功能开发中', icon: 'none' })}
+            onClick={goToMyWords}
           >
             <View className="flex flex-col items-center gap-2">
               <FileText size={32} color="#67C23A" />
-              <Text className="block text-sm">我的词单</Text>
+              <Text className="block text-sm">我的单词</Text>
             </View>
           </Button>
         </View>

@@ -26,6 +26,21 @@ interface DictationHistoryItem {
   semester?: string
 }
 
+interface MyWord {
+  word: string
+  pinyin?: string
+  phonetic?: string
+  translation?: string
+  subject: 'chinese' | 'english'
+  grade: string
+  semester: 'up' | 'down'
+  version: string
+  unit: string
+  createdAt: string
+  type?: string
+  accent?: string
+}
+
 export default function DictationResult() {
   const [words, setWords] = useState<DictationWord[]>([])
   const [selectedErrors, setSelectedErrors] = useState<Set<number>>(new Set())
@@ -106,6 +121,53 @@ export default function DictationResult() {
         Taro.setStorageSync('dictationHistory', newHistory)
 
         console.log('历史记录已保存，总数:', newHistory.length)
+
+        // 保存单词到"我的单词"
+        try {
+          // 获取 URL 参数中的其他信息
+          const routerParams = (currentPage as any).options || {}
+          const version = routerParams.version || 'pep'
+          const accent = routerParams.accent || 'us'
+
+          // 转换为"我的单词"格式
+          const myWords: MyWord[] = wordList.map(w => ({
+            word: w.word,
+            pinyin: w.pinyin,
+            phonetic: w.phonetic,
+            translation: w.translation,
+            subject: finalSubject,
+            grade: unitInfo.grade || '1',
+            semester: unitInfo.semester || 'up',
+            version: version,
+            unit: unit,
+            createdAt: new Date().toISOString(),
+            type: w.type,
+            accent: finalSubject === 'english' ? accent : undefined
+          }))
+
+          console.log('准备保存到我的单词:', myWords)
+
+          // 读取现有的"我的单词"
+          const existingMyWords: MyWord[] = Taro.getStorageSync('myWords') || []
+
+          // 去重：根据单词和科目判断是否已存在
+          const newMyWords = myWords.filter(newWord => {
+            const exists = existingMyWords.find(
+              existingWord => existingWord.word === newWord.word && existingWord.subject === newWord.subject
+            )
+            return !exists
+          })
+
+          console.log('新增的单词（去重后）:', newMyWords.length)
+
+          // 合并并保存
+          const mergedMyWords = [...newMyWords, ...existingMyWords]
+          Taro.setStorageSync('myWords', mergedMyWords)
+
+          console.log('我的单词已保存，总数:', mergedMyWords.length)
+        } catch (error) {
+          console.error('保存到我的单词失败:', error)
+        }
       } catch (error) {
         console.error('保存历史记录失败:', error)
       }
