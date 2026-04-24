@@ -56,7 +56,6 @@ export default function HistoryPage() {
     { key: 'today', label: '今日听写' },
     { key: 'yesterday', label: '昨日听写' },
     { key: 'week', label: '近一周' },
-    { key: 'month', label: '近一个月' },
     { key: 'more', label: '更多' }
   ]
 
@@ -89,7 +88,6 @@ export default function HistoryPage() {
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
       const yesterdayStart = new Date(todayStart.getTime() - 24 * 60 * 60 * 1000)
       const weekStart = new Date(todayStart.getTime() - 7 * 24 * 60 * 60 * 1000)
-      const monthStart = new Date(todayStart.getTime() - 30 * 24 * 60 * 60 * 1000)
 
       let filtered: DictationHistoryItem[] = []
 
@@ -112,16 +110,10 @@ export default function HistoryPage() {
             return itemDate >= weekStart
           })
           break
-        case 'month':
-          filtered = allHistory.filter((item: DictationHistoryItem) => {
-            const itemDate = new Date(item.date)
-            return itemDate >= monthStart && itemDate < weekStart
-          })
-          break
         case 'more':
           filtered = allHistory.filter((item: DictationHistoryItem) => {
             const itemDate = new Date(item.date)
-            return itemDate < monthStart
+            return itemDate < weekStart
           })
           break
       }
@@ -174,7 +166,6 @@ export default function HistoryPage() {
             const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
             const yesterdayStart = new Date(todayStart.getTime() - 24 * 60 * 60 * 1000)
             const weekStart = new Date(todayStart.getTime() - 7 * 24 * 60 * 60 * 1000)
-            const monthStart = new Date(todayStart.getTime() - 30 * 24 * 60 * 60 * 1000)
 
             switch (selectedTab) {
               case 'today':
@@ -195,16 +186,10 @@ export default function HistoryPage() {
                   return itemDate < weekStart
                 })
                 break
-              case 'month':
-                remainingHistory = allHistory.filter((item: DictationHistoryItem) => {
-                  const itemDate = new Date(item.date)
-                  return !(itemDate >= monthStart && itemDate < weekStart)
-                })
-                break
               case 'more':
                 remainingHistory = allHistory.filter((item: DictationHistoryItem) => {
                   const itemDate = new Date(item.date)
-                  return itemDate >= monthStart
+                  return itemDate >= weekStart
                 })
                 break
             }
