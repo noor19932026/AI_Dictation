@@ -100,10 +100,10 @@ export default function Index() {
     })
   }
 
-  // 跳转到我的单词
-  const goToMyWords = () => {
+  // 跳转到自建词库
+  const goToCustomLexicon = () => {
     Taro.navigateTo({
-      url: '/pages/my-words/index'
+      url: '/pages/custom-lexicon/index'
     })
   }
 
@@ -181,14 +181,14 @@ export default function Index() {
             </View>
           </Button>
 
-          {/* 我的单词按钮 */}
+          {/* 自建词库按钮 */}
           <Button
             className="flex-1 h-24 bg-white border border-gray-200 text-gray-700"
-            onClick={goToMyWords}
+            onClick={goToCustomLexicon}
           >
             <View className="flex flex-col items-center gap-2">
               <FileText size={32} color="#67C23A" />
-              <Text className="block text-sm">我的单词</Text>
+              <Text className="block text-sm">自建词库</Text>
             </View>
           </Button>
         </View>

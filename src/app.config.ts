@@ -10,7 +10,10 @@ export default defineAppConfig({
     'pages/history/index',
     'pages/history-detail/index',
     'pages/word-select/index',
-    'pages/my-words/index'
+    'pages/my-words/index',
+    'pages/custom-lexicon/index',
+    'pages/lexicon-detail/index',
+    'pages/unit-editor/index'
   ],
   window: {
     backgroundTextStyle: 'light',
