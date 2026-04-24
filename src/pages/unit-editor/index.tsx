@@ -30,6 +30,7 @@ export default function UnitEditorPage() {
   const [lexicon, setLexicon] = useState<CustomLexicon | null>(null)
   const [unit, setUnit] = useState<Unit | null>(null)
   const [wordInput, setWordInput] = useState('')
+  const [inputMethod, setInputMethod] = useState<'manual' | 'upload'>('manual')  // 输入方式选择
 
   // 页面加载时读取当前单元
   useEffect(() => {
@@ -192,71 +193,114 @@ export default function UnitEditorPage() {
         </View>
       </View>
 
-      {/* 输入方式说明 */}
+      {/* 输入方式选择 */}
       <Card className="mb-4 shadow-sm">
         <CardContent className="p-4">
-          <View className="flex items-center justify-between">
-            <View className="flex-1">
-              <Text className="block text-sm font-medium text-gray-900">
-                手动输入
-              </Text>
-              <Text className="block text-xs text-gray-500 mt-1">
+          <View style={{ display: 'flex', flexDirection: 'row', gap: '12px' }}>
+            {/* 手动输入 */}
+            <View
+              className="flex-1 bg-gray-50 rounded-xl p-4 cursor-pointer"
+              style={{
+                borderWidth: inputMethod === 'manual' ? '2px' : '1px',
+                borderColor: inputMethod === 'manual' ? '#4A90D9' : '#e5e7eb'
+              }}
+              onClick={() => setInputMethod('manual')}
+            >
+              <View className="flex items-center justify-center gap-2">
+                <Save size={20} color={inputMethod === 'manual' ? '#4A90D9' : '#666'} />
+                <Text className={`text-sm ${inputMethod === 'manual' ? 'font-semibold text-blue-500' : 'text-gray-600'}`}>
+                  手动输入
+                </Text>
+              </View>
+            </View>
+
+            {/* Excel上传 */}
+            <View
+              className="flex-1 bg-gray-50 rounded-xl p-4 cursor-pointer"
+              style={{
+                borderWidth: inputMethod === 'upload' ? '2px' : '1px',
+                borderColor: inputMethod === 'upload' ? '#4A90D9' : '#e5e7eb'
+              }}
+              onClick={() => setInputMethod('upload')}
+            >
+              <View className="flex items-center justify-center gap-2">
+                <Upload size={20} color={inputMethod === 'upload' ? '#4A90D9' : '#666'} />
+                <Text className={`text-sm ${inputMethod === 'upload' ? 'font-semibold text-blue-500' : 'text-gray-600'}`}>
+                  上传Excel
+                </Text>
+              </View>
+            </View>
+          </View>
+        </CardContent>
+      </Card>
+
+      {/* 手动输入区域 */}
+      {inputMethod === 'manual' && (
+        <View>
+          {/* 输入说明 */}
+          <Card className="mb-4 shadow-sm">
+            <CardContent className="p-4">
+              <Text className="block text-xs text-gray-500">
                 支持逗号或换行分隔多个单词
               </Text>
-            </View>
-          </View>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
 
-      {/* 文本输入框 */}
-      <Card className="mb-4 shadow-sm">
-        <CardContent className="p-4">
-          <View className="bg-gray-50 rounded-2xl p-4">
-            <Textarea
-              style={{ width: '100%', minHeight: '300px', backgroundColor: 'transparent' }}
-              placeholder="请输入单词，多个单词可以用逗号分隔或换行&#10;&#10;例如：&#10;苹果&#10;香蕉&#10;，橘子&#10;葡萄"
-              value={wordInput}
-              onInput={(e) => setWordInput(e.detail.value)}
-              maxlength={5000}
-            />
-          </View>
-          <View className="flex justify-between items-center mt-2">
-            <Text className="block text-xs text-gray-400">
-              已输入 {wordInput.length} 个字符
-            </Text>
-            <Text className="block text-xs text-gray-400">
-              预计 {parseWords(wordInput).length} 个单词
-            </Text>
-          </View>
-        </CardContent>
-      </Card>
+          {/* 文本输入框 */}
+          <Card className="mb-4 shadow-sm">
+            <CardContent className="p-4">
+              <View className="bg-gray-50 rounded-xl p-4">
+                <Textarea
+                  className="w-full min-h-80 bg-transparent border-0 focus:ring-0"
+                  placeholder="请输入单词，多个单词可以用逗号分隔或换行&#10;&#10;例如：&#10;苹果&#10;香蕉&#10;，橘子&#10;葡萄"
+                  value={wordInput}
+                  onInput={(e) => setWordInput(e.detail.value)}
+                  maxlength={5000}
+                />
+              </View>
+              <View className="flex justify-between items-center mt-2">
+                <Text className="block text-xs text-gray-400">
+                  已输入 {wordInput.length} 个字符
+                </Text>
+                <Text className="block text-xs text-gray-400">
+                  预计 {parseWords(wordInput).length} 个单词
+                </Text>
+              </View>
+            </CardContent>
+          </Card>
+        </View>
+      )}
 
-      {/* Excel上传按钮（占位） */}
-      <Card className="mb-6 shadow-sm">
-        <CardContent className="p-4">
-          <Button
-            className="w-full h-12"
-            variant="outline"
-            onClick={uploadExcel}
-          >
-            <View className="flex items-center gap-2">
-              <Upload size={20} color="#666" />
-              <Text className="block text-sm">上传Excel文档（即将上线）</Text>
+      {/* Excel上传区域（占位） */}
+      {inputMethod === 'upload' && (
+        <Card className="mb-4 shadow-sm">
+          <CardContent className="p-4">
+            <View className="bg-gray-50 rounded-xl p-8 flex flex-col items-center justify-center">
+              <Upload size={48} color="#999" />
+              <Text className="block text-sm text-gray-500 mt-4 text-center">
+                Excel上传功能正在开发中
+              </Text>
+              <Text className="block text-xs text-gray-400 mt-2 text-center">
+                敬请期待！
+              </Text>
             </View>
-          </Button>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
 
       {/* 保存按钮 */}
       <Card className="shadow-sm">
         <CardContent className="p-4">
           <Button
             className="w-full h-12"
-            onClick={saveUnit}
+            onClick={inputMethod === 'manual' ? saveUnit : uploadExcel}
+            disabled={inputMethod === 'upload'}
           >
             <View className="flex items-center gap-2">
               <Save size={20} color="#fff" />
-              <Text className="block text-sm">保存</Text>
+              <Text className="block text-sm">
+                {inputMethod === 'manual' ? '保存' : '上传'}
+              </Text>
             </View>
           </Button>
         </CardContent>
