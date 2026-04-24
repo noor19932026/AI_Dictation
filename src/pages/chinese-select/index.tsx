@@ -3,15 +3,14 @@ import Taro from '@tarojs/taro'
 import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { RadioGroup } from '@/components/ui/radio-group'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Slider } from '@/components/ui/slider'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ChevronRight, Check } from 'lucide-react-taro'
 
 export default function ChineseSelect() {
-  // 年级选择
-  const [selectedGrade, setSelectedGrade] = useState('1')
+  // 年级选择（多选）
+  const [selectedGrades, setSelectedGrades] = useState<string[]>(['1'])
   // 学期选择
   const [selectedSemester, setSelectedSemester] = useState('up')
   // 单元选择（多选）
@@ -39,6 +38,25 @@ export default function ChineseSelect() {
     label: `第${i + 1}单元`
   }))
 
+  // 切换年级选择
+  const toggleGrade = (gradeValue: string) => {
+    setSelectedGrades(prev => {
+      if (prev.includes(gradeValue)) {
+        // 如果已经选中，且是最后一个，则不允许取消选择
+        if (prev.length === 1) {
+          Taro.showToast({
+            title: '至少选择一个年级',
+            icon: 'none'
+          })
+          return prev
+        }
+        return prev.filter(v => v !== gradeValue)
+      } else {
+        return [...prev, gradeValue]
+      }
+    })
+  }
+
   // 切换单元选择
   const toggleUnit = (unitValue: string) => {
     setSelectedUnits(prev => {
@@ -60,18 +78,20 @@ export default function ChineseSelect() {
 
   // 开始听写
   const startDictation = () => {
+    // 构建年级参数（多个年级用逗号分隔）
+    const gradesParam = selectedGrades.sort().join(',')
     // 构建单元参数（多个单元用逗号分隔）
     const unitsParam = selectedUnits.sort().join(',')
 
     if (isCustomMode) {
       // 自选模式：跳转到词单选择页面
       Taro.navigateTo({
-        url: `/pages/word-select/index?subject=chinese&grade=${selectedGrade}&semester=${selectedSemester}&units=${unitsParam}&type=${wordType}&version=pep`
+        url: `/pages/word-select/index?subject=chinese&grade=${gradesParam}&semester=${selectedSemester}&units=${unitsParam}&type=${wordType}&version=pep`
       })
     } else {
       // 随机模式：跳转到听写播放页
       Taro.navigateTo({
-        url: `/pages/dictation-play/index?subject=chinese&grade=${selectedGrade}&semester=${selectedSemester}&units=${unitsParam}&type=${wordType}&version=pep&count=${wordCount[0]}`
+        url: `/pages/dictation-play/index?subject=chinese&grade=${gradesParam}&semester=${selectedSemester}&units=${unitsParam}&type=${wordType}&version=pep&count=${wordCount[0]}`
       })
     }
   }
@@ -81,22 +101,35 @@ export default function ChineseSelect() {
       {/* 年级选择 */}
       <Card className="mb-4">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">选择年级</CardTitle>
+          <CardTitle className="text-base">选择年级（可多选）</CardTitle>
         </CardHeader>
         <CardContent>
-          <RadioGroup value={selectedGrade} onValueChange={setSelectedGrade}>
-            <View className="grid grid-cols-3 gap-3">
-              {grades.map((grade) => (
-                <View key={grade.value} className="flex items-center space-x-2">
-                  <View className={`w-24 h-10 rounded-lg flex items-center justify-center cursor-pointer ${selectedGrade === grade.value ? 'bg-blue-500' : 'bg-gray-100'}`} onClick={() => setSelectedGrade(grade.value)}>
-                    <Text className={`text-sm ${selectedGrade === grade.value ? 'text-white' : 'text-gray-700'}`}>
-                      {grade.label}
-                    </Text>
-                  </View>
+          <View className="grid grid-cols-3 gap-3">
+            {grades.map((grade) => {
+              const isSelected = selectedGrades.includes(grade.value)
+              return (
+                <View
+                  key={grade.value}
+                  className={`w-full h-10 rounded-lg flex items-center justify-center cursor-pointer relative ${isSelected ? 'bg-blue-500' : 'bg-gray-100'}`}
+                  onClick={() => toggleGrade(grade.value)}
+                >
+                  <Text className={`text-sm ${isSelected ? 'text-white' : 'text-gray-700'}`}>
+                    {grade.label}
+                  </Text>
+                  {isSelected && (
+                    <View className="absolute top-0 right-0 w-3 h-3">
+                      <Check size={12} color="white" />
+                    </View>
+                  )}
                 </View>
-              ))}
-            </View>
-          </RadioGroup>
+              )
+            })}
+          </View>
+          <View className="mt-2">
+            <Text className="block text-xs text-gray-500">
+              已选择 {selectedGrades.length} 个年级
+            </Text>
+          </View>
         </CardContent>
       </Card>
 

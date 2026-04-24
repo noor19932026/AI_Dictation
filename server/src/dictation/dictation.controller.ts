@@ -11,7 +11,7 @@ export class DictationController {
    *
    * Query 参数:
    * - subject: 科目 (chinese | english)
-   * - grade: 年级 (1-6)
+   * - grade: 年级 (1-6, 支持多个年级逗号分隔，如 1,2,3)
    * - semester: 学期 (up | down) - 仅语文需要
    * - unit: 单元 (1-8) - 兼容旧版
    * - units: 多个单元，逗号分隔 (1,2,3) - 新版
@@ -32,6 +32,16 @@ export class DictationController {
   ) {
     console.log('收到获取词单请求:', { subject, grade, semester, unit, units, version, type, count });
 
+    // 处理年级参数（支持单个年级和多个年级）
+    let gradeNumbers: number[] = [];
+    if (grade.includes(',')) {
+      // 多个年级
+      gradeNumbers = grade.split(',').map(g => parseInt(g.trim(), 10));
+    } else {
+      // 单个年级
+      gradeNumbers = [parseInt(grade, 10)];
+    }
+
     // 处理单元参数（支持单个单元和多个单元）
     let unitNumbers: number[] = [];
     if (units) {
@@ -50,7 +60,7 @@ export class DictationController {
 
     const result = this.dictationService.getWords({
       subject,
-      grade: parseInt(grade, 10),
+      grades: gradeNumbers,
       semester: semester || 'up',
       units: unitNumbers,
       version: version || 'pep',

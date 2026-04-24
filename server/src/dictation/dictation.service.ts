@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 interface GetWordsParams {
   subject: string;
-  grade: number;
+  grades: number[];
   semester?: string;
   unit?: number;
   units?: number[];
@@ -17,18 +17,32 @@ export class DictationService {
    * 获取听写词单
    */
   getWords(params: GetWordsParams) {
-    const { subject, grade, semester, unit, units, version, type, count } = params;
+    const { subject, grades, semester, unit, units, version, type, count } = params;
 
     // 兼容旧版：如果有 unit 参数，转换为 units 数组
     const unitNumbers = units || (unit ? [unit] : [1]);
 
+    // 支持多个年级：收集所有年级的词语
+    let allWords: any[] = [];
+
     if (subject === 'chinese') {
-      return this.getChineseWords(grade, semester || 'up', unitNumbers, type || 'type2', count);
+      grades.forEach(grade => {
+        const words = this.getChineseWords(grade, semester || 'up', unitNumbers, type || 'type2', count);
+        allWords = allWords.concat(words);
+      });
     } else if (subject === 'english') {
-      return this.getEnglishWords(grade, version || 'pep', unitNumbers, count);
+      grades.forEach(grade => {
+        const words = this.getEnglishWords(grade, version || 'pep', unitNumbers, count);
+        allWords = allWords.concat(words);
+      });
     }
 
-    return [];
+    // 如果指定了 count，从所有词语中随机抽取指定数量
+    if (count && count > 0 && count < allWords.length) {
+      return this.randomPick(allWords, count);
+    }
+
+    return allWords;
   }
 
   /**
