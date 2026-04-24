@@ -214,18 +214,30 @@ export default function DictationPlay() {
   // 听写完成后跳转到结果页面
   const handleDictationComplete = () => {
     if (router.params?.mode === 'custom') {
-      // 自定义听写模式
+      // 自定义听写模式（包括错词听写和自选词听写）
       const isCustomWord = router.params?.source === 'custom'
+      const isErrorWord = router.params?.source === 'error'
 
-      Taro.showModal({
-        title: '听写完成',
-        content: isCustomWord ? '自选词听写已完成！' : '错词听写已完成！',
-        showCancel: false,
-        success: () => {
-          Taro.reLaunch({
-            url: '/pages/index/index'
-          })
-        }
+      console.log('自定义听写完成:', {
+        isCustomWord,
+        isErrorWord,
+        currentSubject,
+        words
+      })
+
+      // 给每个词添加 subject 字段
+      const wordsWithSubject = words.map(word => ({
+        ...word,
+        subject: currentSubject
+      }))
+
+      // 保存词单到本地存储
+      Taro.setStorageSync('dictationResultWords', wordsWithSubject)
+      console.log('保存自定义听写词单:', wordsWithSubject)
+
+      // 跳转到听写结果页面
+      Taro.redirectTo({
+        url: `/pages/dictation-result/index?subject=${currentSubject}&mode=custom&source=${router.params?.source || 'custom'}`
       })
     } else {
       // 普通听写模式，跳转到结果页面

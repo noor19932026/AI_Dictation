@@ -215,6 +215,9 @@ export default function MyWordsPage() {
 
   // 格式化单元信息
   const formatUnit = (unit: string) => {
+    if (unit === 'custom') {
+      return '自选'
+    }
     if (unit.includes(',')) {
       return `${unit}单元`
     }
@@ -223,12 +226,23 @@ export default function MyWordsPage() {
 
   // 格式化教材版本
   const formatVersion = (version: string) => {
+    if (version === 'custom') {
+      return '自选'
+    }
     const versionMap: Record<string, string> = {
       'pep': '人教版',
       'sujiao': '苏教版',
       'beishi': '北师版'
     }
     return versionMap[version] || version
+  }
+
+  // 格式化年级
+  const formatGrade = (grade: string) => {
+    if (grade === 'custom') {
+      return '自选'
+    }
+    return `${grade}年级`
   }
 
   // 获取类型名称
@@ -521,7 +535,7 @@ export default function MyWordsPage() {
                         {/* 年级 */}
                         <View className="bg-gray-100 rounded-full px-2 py-1">
                           <Text className="block text-xs text-gray-600">
-                            {word.grade}年级
+                            {formatGrade(word.grade)}
                           </Text>
                         </View>
 
@@ -591,7 +605,7 @@ export default function MyWordsPage() {
                     </View>
                     <View className="bg-gray-100 rounded-full px-2 py-1">
                       <Text className="block text-xs text-gray-600">
-                        {group.grade}年级
+                        {formatGrade(group.grade)}
                       </Text>
                     </View>
                     <View className="bg-gray-100 rounded-full px-2 py-1">

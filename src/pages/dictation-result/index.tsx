@@ -94,7 +94,9 @@ export default function DictationResult() {
       try {
         // 获取单元信息（从本地存储）
         const unitInfo = Taro.getStorageSync('currentUnit') || {}
-        const unit = unitInfo.units || unitInfo.unit || ''
+
+        // 检查是否为自定义听写模式（自选词、错词听写）
+        const isCustomMode = params.mode === 'custom'
 
         // 创建历史记录项，直接使用 finalSubject（避免闭包问题）
         const historyItem: DictationHistoryItem = {
@@ -102,10 +104,10 @@ export default function DictationResult() {
           date: new Date().toISOString(),
           subject: finalSubject,
           words: wordList.map(w => w.word),
-          unit,
+          unit: isCustomMode ? undefined : (unitInfo.units || unitInfo.unit || ''),  // 自定义模式不显示单元
           totalWords: wordList.length,
-          grade: unitInfo.grade || '1',
-          semester: unitInfo.semester || 'up'
+          grade: isCustomMode ? undefined : (unitInfo.grade || '1'),  // 自定义模式不显示年级
+          semester: isCustomMode ? undefined : (unitInfo.semester || 'up')  // 自定义模式不显示学期
         }
 
         console.log('保存历史记录:', historyItem)
@@ -136,10 +138,10 @@ export default function DictationResult() {
             phonetic: w.phonetic,
             translation: w.translation,
             subject: finalSubject,
-            grade: unitInfo.grade || '1',
-            semester: unitInfo.semester || 'up',
-            version: version,
-            unit: unit,
+            grade: isCustomMode ? 'custom' : (unitInfo.grade || '1'),  // 自定义模式标记为 'custom'
+            semester: isCustomMode ? 'up' : (unitInfo.semester || 'up'),
+            version: isCustomMode ? 'custom' : version,  // 自定义模式标记为 'custom'
+            unit: isCustomMode ? 'custom' : (unitInfo.units || unitInfo.unit || ''),  // 自定义模式标记为 'custom'
             createdAt: new Date().toISOString(),
             type: w.type,
             accent: finalSubject === 'english' ? accent : undefined,
