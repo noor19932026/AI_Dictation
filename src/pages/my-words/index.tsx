@@ -77,8 +77,7 @@ export default function MyWordsPage() {
   const dateOptions = [
     { value: 'all', label: '全部时间' },
     { value: 'today', label: '今天' },
-    { value: 'week', label: '近一周' },
-    { value: 'month', label: '近一个月' }
+    { value: 'week', label: '近一周' }
   ]
 
   // 页面加载时读取单词
@@ -187,9 +186,6 @@ export default function MyWordsPage() {
         } else if (filterDate === 'week') {
           const weekStart = new Date(todayStart.getTime() - 7 * 24 * 60 * 60 * 1000)
           return wordDate >= weekStart
-        } else if (filterDate === 'month') {
-          const monthStart = new Date(todayStart.getTime() - 30 * 24 * 60 * 60 * 1000)
-          return wordDate >= monthStart
         }
         return true
       })
