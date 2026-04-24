@@ -97,7 +97,7 @@ export default function HistoryPage() {
         case 'today':
           filtered = allHistory.filter((item: DictationHistoryItem) => {
             const itemDate = new Date(item.date)
-            return itemDate >= todayStart && itemDate < new Date(todayStart.getTime() + 24 * 60 * 60 * 1000)
+            return itemDate >= todayStart
           })
           break
         case 'yesterday':
@@ -109,13 +109,13 @@ export default function HistoryPage() {
         case 'week':
           filtered = allHistory.filter((item: DictationHistoryItem) => {
             const itemDate = new Date(item.date)
-            return itemDate >= weekStart && itemDate < todayStart
+            return itemDate >= weekStart
           })
           break
         case 'month':
           filtered = allHistory.filter((item: DictationHistoryItem) => {
             const itemDate = new Date(item.date)
-            return itemDate >= monthStart && itemDate < todayStart
+            return itemDate >= monthStart && itemDate < weekStart
           })
           break
         case 'more':
@@ -180,7 +180,7 @@ export default function HistoryPage() {
               case 'today':
                 remainingHistory = allHistory.filter((item: DictationHistoryItem) => {
                   const itemDate = new Date(item.date)
-                  return !(itemDate >= todayStart && itemDate < new Date(todayStart.getTime() + 24 * 60 * 60 * 1000))
+                  return itemDate < todayStart
                 })
                 break
               case 'yesterday':
@@ -192,19 +192,19 @@ export default function HistoryPage() {
               case 'week':
                 remainingHistory = allHistory.filter((item: DictationHistoryItem) => {
                   const itemDate = new Date(item.date)
-                  return !(itemDate >= weekStart && itemDate < todayStart)
+                  return itemDate < weekStart
                 })
                 break
               case 'month':
                 remainingHistory = allHistory.filter((item: DictationHistoryItem) => {
                   const itemDate = new Date(item.date)
-                  return !(itemDate >= monthStart && itemDate < todayStart)
+                  return !(itemDate >= monthStart && itemDate < weekStart)
                 })
                 break
               case 'more':
                 remainingHistory = allHistory.filter((item: DictationHistoryItem) => {
                   const itemDate = new Date(item.date)
-                  return !(itemDate < monthStart)
+                  return itemDate >= monthStart
                 })
                 break
             }
