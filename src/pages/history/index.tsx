@@ -49,14 +49,14 @@ const formatUnitInfo = (item: DictationHistoryItem): string => {
 
 export default function HistoryPage() {
   const [historyList, setHistoryList] = useState<DictationHistoryItem[]>([])
-  const [selectedTab, setSelectedTab] = useState('today')
+  const [selectedTab, setSelectedTab] = useState('more')
 
   // 时间分类标签
   const tabs = [
+    { key: 'more', label: '全部' },
     { key: 'today', label: '今日听写' },
     { key: 'yesterday', label: '昨日听写' },
-    { key: 'week', label: '近一周' },
-    { key: 'more', label: '全部' }
+    { key: 'week', label: '近一周' }
   ]
 
   // 页面加载时读取历史记录
