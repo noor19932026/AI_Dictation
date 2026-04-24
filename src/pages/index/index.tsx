@@ -3,7 +3,7 @@ import Taro from '@tarojs/taro'
 import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { BookOpen, Languages, Notebook, FileText, History, ChevronRight, Clock } from 'lucide-react-taro'
+import { BookOpen, Languages, Notebook, History, ChevronRight, Clock } from 'lucide-react-taro'
 
 interface DictationHistoryItem {
   id: string
@@ -100,13 +100,6 @@ export default function Index() {
     })
   }
 
-  // 跳转到我的单词
-  const goToMyWords = () => {
-    Taro.navigateTo({
-      url: '/pages/my-words/index'
-    })
-  }
-
   // 格式化时间
   const formatTime = (dateString: string) => {
     const date = new Date(dateString)
@@ -178,17 +171,6 @@ export default function Index() {
             <View className="flex flex-col items-center gap-2">
               <Notebook size={32} color="#EF4444" />
               <Text className="block text-sm">错词本</Text>
-            </View>
-          </Button>
-
-          {/* 我的单词按钮 */}
-          <Button
-            className="flex-1 h-24 bg-white border border-gray-200 text-gray-700"
-            onClick={goToMyWords}
-          >
-            <View className="flex flex-col items-center gap-2">
-              <FileText size={32} color="#67C23A" />
-              <Text className="block text-sm">我的单词</Text>
             </View>
           </Button>
         </View>
