@@ -13,7 +13,8 @@ export default defineAppConfig({
     'pages/my-words/index',
     'pages/custom-lexicon/index',
     'pages/lexicon-detail/index',
-    'pages/unit-editor/index'
+    'pages/unit-editor/index',
+    'pages/register/index'
   ],
   window: {
     backgroundTextStyle: 'light',

@@ -3,9 +3,10 @@ import { AppController } from '@/app.controller';
 import { AppService } from '@/app.service';
 import { DictationModule } from '@/dictation/dictation.module';
 import { TTSModule } from '@/tts/tts.module';
+import { UsersModule } from '@/users/users.module';
 
 @Module({
-  imports: [DictationModule, TTSModule],
+  imports: [DictationModule, TTSModule, UsersModule],
   controllers: [AppController],
   providers: [AppService],
 })
