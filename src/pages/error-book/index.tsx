@@ -3,8 +3,8 @@ import Taro from '@tarojs/taro'
 import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { BookOpen, Trash2, Play, List, LayoutGrid, Calendar } from 'lucide-react-taro'
+import { Progress } from '@/components/ui/progress'
+import { BookOpen, Trash2, Play, List, LayoutGrid, Calendar, Volume2, Eye, EyeOff, X } from 'lucide-react-taro'
 
 interface DictationError {
   word: string
@@ -14,6 +14,9 @@ interface DictationError {
   subject: 'chinese' | 'english'
   type?: string
   addedAt: string
+  timestamp: string
+  reviewedCount?: number
+  errorCount?: number
 }
 
 interface ErrorRecord {
@@ -27,6 +30,8 @@ interface ErrorStats {
   total: number
   chinese: number
   english: number
+  chineseMastery: number  // 语文掌握率
+  englishMastery: number  // 英语掌握率
 }
 
 export default function ErrorBook() {
@@ -37,10 +42,14 @@ export default function ErrorBook() {
   const [stats, setStats] = useState<ErrorStats>({
     total: 0,
     chinese: 0,
-    english: 0
+    english: 0,
+    chineseMastery: 0,
+    englishMastery: 0
   })
   const [selectedErrors, setSelectedErrors] = useState<Set<number>>(new Set())
   const [selectedTabType, setSelectedTabType] = useState<'chinese' | 'english'>('chinese')
+  const [hideTranslations, setHideTranslations] = useState(false)  // 遮盖模式
+  const [playingWord, setPlayingWord] = useState<string | null>(null)  // 当前播放的单词
 
   // 时间分类标签
   const timeTabs = [
@@ -84,7 +93,20 @@ export default function ErrorBook() {
     const total = errors.length
     const chinese = errors.filter(e => e.subject === 'chinese').length
     const english = errors.filter(e => e.subject === 'english').length
-    setStats({ total, chinese, english })
+
+    // 计算语文掌握率（已复习次数/错误次数）
+    const chineseErrors = errors.filter(e => e.subject === 'chinese')
+    const chineseMastery = chineseErrors.length > 0
+      ? chineseErrors.reduce((sum, e) => sum + ((e.reviewedCount || 0) / (e.errorCount || 1)), 0) / chineseErrors.length * 100
+      : 0
+
+    // 计算英语掌握率（已复习次数/错误次数）
+    const englishErrors = errors.filter(e => e.subject === 'english')
+    const englishMastery = englishErrors.length > 0
+      ? englishErrors.reduce((sum, e) => sum + ((e.reviewedCount || 0) / (e.errorCount || 1)), 0) / englishErrors.length * 100
+      : 0
+
+    setStats({ total, chinese, english, chineseMastery: Math.round(chineseMastery), englishMastery: Math.round(englishMastery) })
   }
 
   // 按时间筛选错词
@@ -166,6 +188,45 @@ export default function ErrorBook() {
     return `${month}-${day}`
   }
 
+  // 播放单词发音
+  const playWordSound = async (word: string, subject: 'chinese' | 'english') => {
+    try {
+      if (playingWord === word) {
+        // 如果正在播放，则停止
+        setPlayingWord(null)
+        return
+      }
+
+      setPlayingWord(word)
+
+      // 创建InnerAudioContext播放音频（使用有道词典TTS）
+      const innerAudioContext = Taro.createInnerAudioContext()
+      innerAudioContext.src = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(word)}&type=${subject === 'chinese' ? 1 : 2}`
+
+      innerAudioContext.onEnded(() => {
+        setPlayingWord(null)
+        innerAudioContext.destroy()
+      })
+
+      innerAudioContext.onError(() => {
+        setPlayingWord(null)
+        innerAudioContext.destroy()
+        Taro.showToast({
+          title: '播放失败',
+          icon: 'none'
+        })
+      })
+
+      innerAudioContext.play()
+    } catch (error) {
+      setPlayingWord(null)
+      Taro.showToast({
+        title: '播放失败',
+        icon: 'none'
+      })
+    }
+  }
+
   // 切换选择
   const toggleSelection = (index: number) => {
     setSelectedErrors(prev => {
@@ -208,6 +269,54 @@ export default function ErrorBook() {
 
           Taro.showToast({
             title: '删除成功',
+            icon: 'success'
+          })
+        }
+      }
+    })
+  }
+
+  // 清除今日错词
+  const clearTodayErrors = () => {
+    const todayErrors = filteredErrors.filter(error => {
+      const errorDate = new Date(error.timestamp)
+      const today = new Date()
+      return (
+        errorDate.getFullYear() === today.getFullYear() &&
+        errorDate.getMonth() === today.getMonth() &&
+        errorDate.getDate() === today.getDate()
+      )
+    })
+
+    if (todayErrors.length === 0) {
+      Taro.showToast({
+        title: '今日暂无错词',
+        icon: 'none'
+      })
+      return
+    }
+
+    Taro.showModal({
+      title: '确认清除',
+      content: `确定要清除今日的 ${todayErrors.length} 个错词吗？`,
+      success: (res) => {
+        if (res.confirm) {
+          const updatedErrors = allErrors.filter(error => {
+            const errorDate = new Date(error.timestamp)
+            const today = new Date()
+            return !(
+              errorDate.getFullYear() === today.getFullYear() &&
+              errorDate.getMonth() === today.getMonth() &&
+              errorDate.getDate() === today.getDate()
+            )
+          })
+
+          setAllErrors(updatedErrors)
+          Taro.setStorageSync('errorBook', updatedErrors)
+          setSelectedErrors(new Set())
+
+          Taro.showToast({
+            title: '清除成功',
             icon: 'success'
           })
         }
@@ -317,24 +426,37 @@ export default function ErrorBook() {
       {/* 统计卡片 */}
       <Card className="mx-0 mb-4 shadow-sm">
         <CardContent className="p-4">
-          <View className="flex justify-around">
-            <View className="text-center">
-              <Text className="block text-2xl font-bold text-blue-500">
-                {stats.total}
-              </Text>
-              <Text className="block text-xs text-gray-500 mt-1">总数</Text>
-            </View>
-            <View className="text-center">
-              <Text className="block text-2xl font-bold text-green-500">
+          <View className="flex justify-around gap-2">
+            {/* 语文统计 */}
+            <View className="flex-1 bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-4">
+              <View className="flex items-center gap-2 mb-2">
+                <BookOpen size={20} color="#DC143C" />
+                <Text className="block text-sm font-semibold text-red-700">语文</Text>
+              </View>
+              <Text className="block text-3xl font-bold text-red-600 mb-2">
                 {stats.chinese}
               </Text>
-              <Text className="block text-xs text-gray-500 mt-1">语文</Text>
+              <View className="flex items-center gap-1">
+                <Text className="block text-xs text-red-500">掌握率</Text>
+                <Text className="block text-xs font-bold text-red-600">{stats.chineseMastery}%</Text>
+              </View>
+              <Progress value={stats.chineseMastery} className="mt-1" />
             </View>
-            <View className="text-center">
-              <Text className="block text-2xl font-bold text-orange-500">
+
+            {/* 英语统计 */}
+            <View className="flex-1 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4">
+              <View className="flex items-center gap-2 mb-2">
+                <BookOpen size={20} color="#1E90FF" />
+                <Text className="block text-sm font-semibold text-blue-700">英语</Text>
+              </View>
+              <Text className="block text-3xl font-bold text-blue-600 mb-2">
                 {stats.english}
               </Text>
-              <Text className="block text-xs text-gray-500 mt-1">英语</Text>
+              <View className="flex items-center gap-1">
+                <Text className="block text-xs text-blue-500">掌握率</Text>
+                <Text className="block text-xs font-bold text-blue-600">{stats.englishMastery}%</Text>
+              </View>
+              <Progress value={stats.englishMastery} className="mt-1" />
             </View>
           </View>
         </CardContent>
@@ -364,7 +486,7 @@ export default function ErrorBook() {
           </View>
 
           {/* 时间标签 */}
-          <View style={{ display: 'flex', flexDirection: 'row', gap: '8px' }}>
+          <View style={{ display: 'flex', flexDirection: 'row', gap: '6px' }}>
             {timeTabs.map((tab) => (
               <View
                 key={tab.key}
@@ -376,6 +498,14 @@ export default function ErrorBook() {
                 </Text>
               </View>
             ))}
+            {selectedTab === 'today' && currentErrors.length > 0 && (
+              <View
+                className="px-2 py-1 bg-red-100 rounded-full cursor-pointer"
+                onClick={clearTodayErrors}
+              >
+                <X size={14} color="#EF4444" />
+              </View>
+            )}
           </View>
         </CardContent>
       </Card>
@@ -383,18 +513,46 @@ export default function ErrorBook() {
       {/* 展示方式切换 */}
       {currentErrors.length > 0 && (
         <Card className="mx-0 mb-4 shadow-sm">
-          <CardContent className="p-4">
-            <View className="flex justify-center">
-              <ToggleGroup type="single" value={displayMode} onValueChange={(value: any) => value && handleDisplayModeChange(value)}>
-                <ToggleGroupItem value="record" className="flex-1">
-                  <List size={16} color="#666" />
-                  <Text className="block text-sm ml-2">按日期</Text>
-                </ToggleGroupItem>
-                <ToggleGroupItem value="word" className="flex-1">
-                  <LayoutGrid size={16} color="#666" />
-                  <Text className="block text-sm ml-2">单词卡片</Text>
-                </ToggleGroupItem>
-              </ToggleGroup>
+          <CardContent className="p-3">
+            <View style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+              {/* 展示方式Tab */}
+              <View style={{ display: 'flex', flexDirection: 'row', gap: '6px', flex: 1 }}>
+                <View
+                  className={`px-3 py-2 rounded-lg flex-1 text-center ${displayMode === 'record' ? 'bg-blue-500' : 'bg-gray-100'}`}
+                  onClick={() => handleDisplayModeChange('record')}
+                >
+                  <View className="flex items-center justify-center gap-1">
+                    <List size={16} color={displayMode === 'record' ? '#fff' : '#666'} />
+                    <Text className={`text-xs ${displayMode === 'record' ? 'text-white font-semibold' : 'text-gray-600'}`}>
+                      按日期
+                    </Text>
+                  </View>
+                </View>
+                <View
+                  className={`px-3 py-2 rounded-lg flex-1 text-center ${displayMode === 'word' ? 'bg-blue-500' : 'bg-gray-100'}`}
+                  onClick={() => handleDisplayModeChange('word')}
+                >
+                  <View className="flex items-center justify-center gap-1">
+                    <LayoutGrid size={16} color={displayMode === 'word' ? '#fff' : '#666'} />
+                    <Text className={`text-xs ${displayMode === 'word' ? 'text-white font-semibold' : 'text-gray-600'}`}>
+                      单词卡片
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* 遮盖模式切换 */}
+              <View
+                className={`px-3 py-2 rounded-lg cursor-pointer ${hideTranslations ? 'bg-purple-500' : 'bg-gray-100'}`}
+                onClick={() => setHideTranslations(!hideTranslations)}
+              >
+                <View className="flex items-center justify-center gap-1">
+                  {hideTranslations ? <Eye size={14} color="#fff" /> : <EyeOff size={14} color="#666" />}
+                  <Text className={`text-xs ${hideTranslations ? 'text-white font-semibold' : 'text-gray-600'}`}>
+                    {hideTranslations ? '显示' : '遮盖'}
+                  </Text>
+                </View>
+              </View>
             </View>
           </CardContent>
         </Card>
@@ -433,32 +591,70 @@ export default function ErrorBook() {
                   {record.errors.map((error, wordIndex) => {
                     const globalIndex = filteredErrors.findIndex(e => e.word === error.word)
                     const isSelected = selectedErrors.has(globalIndex)
+                    const errorCount = error.errorCount || 1
+
+                    // 根据错误次数设置边框颜色和背景色
+                    let borderColor = isSelected ? 'border-2 border-red-500' : 'border border-gray-200'
+                    let bgColor = isSelected ? 'bg-red-50' : 'bg-gray-100'
+                    if (!isSelected && errorCount >= 3) {
+                      borderColor = 'border border-orange-400'
+                      bgColor = 'bg-orange-50'
+                    } else if (!isSelected && errorCount === 2) {
+                      borderColor = 'border border-yellow-400'
+                      bgColor = 'bg-yellow-50'
+                    }
+
                     return (
                       <View
                         key={wordIndex}
                         onClick={() => toggleSelection(globalIndex)}
-                        className={`rounded-lg px-3 py-2 cursor-pointer ${
-                          isSelected ? 'bg-red-50 border-2 border-red-500' : 'bg-gray-100'
-                        }`}
+                        className={`rounded-lg px-3 py-2 cursor-pointer ${borderColor} ${bgColor}`}
                       >
-                        <Text className={`block text-sm font-medium ${isSelected ? 'text-red-700' : 'text-gray-900'}`}>
-                          {error.word}
-                        </Text>
-                        {error.subject === 'chinese' && error.pinyin && (
-                          <Text className="block text-xs text-gray-500 mt-1">
-                            {error.pinyin}
-                          </Text>
-                        )}
-                        {error.subject === 'english' && error.phonetic && (
-                          <Text className="block text-xs text-gray-500 mt-1">
-                            {error.phonetic}
-                          </Text>
-                        )}
-                        {error.subject === 'english' && error.translation && (
-                          <Text className="block text-xs text-gray-500 mt-1">
-                            {error.translation}
-                          </Text>
-                        )}
+                        <View className="flex items-start justify-between gap-2">
+                          <View style={{ flex: 1 }}>
+                            <Text className={`block text-sm font-medium ${isSelected ? 'text-red-700' : 'text-gray-900'}`}>
+                              {error.word}
+                            </Text>
+                            {error.subject === 'chinese' && error.pinyin && (
+                              <Text className="block text-xs text-gray-500 mt-1">
+                                {error.pinyin}
+                              </Text>
+                            )}
+                            {error.subject === 'english' && error.phonetic && (
+                              <Text className="block text-xs text-gray-500 mt-1">
+                                {error.phonetic}
+                              </Text>
+                            )}
+                            {error.subject === 'english' && !hideTranslations && error.translation && (
+                              <Text className="block text-xs text-gray-600 mt-1">
+                                {error.translation}
+                              </Text>
+                            )}
+                            {hideTranslations && error.subject === 'english' && error.translation && (
+                              <Text className="block text-xs text-gray-400 mt-1 italic">
+                                已遮盖（点击显示）
+                              </Text>
+                            )}
+                            {/* 错误次数标记 */}
+                            {errorCount > 1 && (
+                              <View className="mt-1">
+                                <Text className="block text-xs text-orange-500">
+                                  错 {errorCount} 次
+                                </Text>
+                              </View>
+                            )}
+                          </View>
+                          {/* 发音按钮 */}
+                          <View
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              playWordSound(error.word, error.subject)
+                            }}
+                            className="cursor-pointer"
+                          >
+                            <Volume2 size={16} color={playingWord === error.word ? '#4A90D9' : '#999'} />
+                          </View>
+                        </View>
                       </View>
                     )
                   })}
@@ -483,48 +679,82 @@ export default function ErrorBook() {
           {currentErrors.map((error, index) => {
             const globalIndex = filteredErrors.findIndex(e => e.word === error.word)
             const isSelected = selectedErrors.has(globalIndex)
+            const errorCount = error.errorCount || 1
+
+            // 根据错误次数设置边框颜色和背景色
+            let borderColor = isSelected ? 'border-2 border-red-500' : 'border border-gray-200'
+            let bgColor = isSelected ? 'bg-red-50' : 'bg-white'
+            if (!isSelected && errorCount >= 3) {
+              borderColor = 'border-2 border-orange-400'
+              bgColor = 'bg-orange-50'
+            } else if (!isSelected && errorCount === 2) {
+              borderColor = 'border-2 border-yellow-400'
+              bgColor = 'bg-yellow-50'
+            }
+
             return (
               <Card
                 key={index}
-                className={`shadow-sm cursor-pointer ${isSelected ? 'border-2 border-red-500' : ''}`}
+                className={`shadow-sm cursor-pointer ${borderColor} ${bgColor}`}
                 style={{ marginBottom: '12px' }}
                 onClick={() => toggleSelection(globalIndex)}
               >
                 <CardContent className="p-4">
                   <View className="flex items-center justify-between">
-                    <View style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <View className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${isSelected ? 'bg-red-500 border-red-500' : 'border-gray-300'}`}>
+                    <View style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
+                      <View className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isSelected ? 'bg-red-500 border-red-500' : 'border-gray-300'}`}>
                         {isSelected && (
-                          <View style={{ width: '10px', height: '10px', backgroundColor: 'white', borderRadius: '50%' }} />
+                          <View style={{ width: '12px', height: '12px', backgroundColor: 'white', borderRadius: '50%' }} />
                         )}
                       </View>
-                      <View>
-                        <Text className={`block text-lg font-semibold ${isSelected ? 'text-red-500' : 'text-gray-900'}`}>
-                          {error.word}
-                        </Text>
+                      <View style={{ flex: 1 }}>
+                        <View className="flex items-center gap-2">
+                          <Text className={`block text-lg font-semibold ${isSelected ? 'text-red-500' : 'text-gray-900'}`}>
+                            {error.word}
+                          </Text>
+                          {/* 发音按钮 */}
+                          <View
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              playWordSound(error.word, error.subject)
+                            }}
+                            className="cursor-pointer"
+                          >
+                            <Volume2 size={18} color={playingWord === error.word ? '#4A90D9' : '#999'} />
+                          </View>
+                        </View>
                         {error.subject === 'chinese' && error.pinyin && (
                           <Text className="block text-xs text-gray-500 mt-1">
                             {error.pinyin}
                           </Text>
                         )}
-                        {error.subject === 'english' && (
-                          <>
-                            {error.phonetic && (
-                              <Text className="block text-xs text-gray-500 mt-1">
-                                {error.phonetic}
-                              </Text>
-                            )}
-                            {error.translation && (
-                              <Text className="block text-xs text-gray-600 mt-1">
-                                {error.translation}
-                              </Text>
-                            )}
-                          </>
+                        {error.subject === 'english' && error.phonetic && (
+                          <Text className="block text-xs text-gray-500 mt-1">
+                            {error.phonetic}
+                          </Text>
+                        )}
+                        {error.subject === 'english' && !hideTranslations && error.translation && (
+                          <Text className="block text-xs text-gray-600 mt-1">
+                            {error.translation}
+                          </Text>
+                        )}
+                        {hideTranslations && error.subject === 'english' && error.translation && (
+                          <Text className="block text-xs text-gray-400 mt-1 italic">
+                            已遮盖（点击显示）
+                          </Text>
+                        )}
+                        {/* 错误次数标记 */}
+                        {errorCount > 1 && (
+                          <View className="mt-1">
+                            <Text className="block text-xs text-orange-500">
+                              错 {errorCount} 次
+                            </Text>
+                          </View>
                         )}
                       </View>
                     </View>
                     {isSelected && (
-                      <Trash2 size={18} color="#EF4444" />
+                      <Trash2 size={20} color="#EF4444" />
                     )}
                   </View>
                 </CardContent>
