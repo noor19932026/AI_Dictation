@@ -730,101 +730,106 @@ export default function ErrorBook() {
             return (
               <Card
                 key={index}
-                className={`shadow-sm cursor-pointer ${borderColor} ${bgColor}`}
-                style={{ marginBottom: '12px' }}
+                className={`shadow-sm cursor-pointer mx-auto ${borderColor} ${bgColor}`}
+                style={{ marginBottom: '12px', maxWidth: '600px' }}
                 onClick={() => toggleSelection(globalIndex)}
               >
-                <CardContent className="p-4">
-                  <View className="flex items-center justify-between">
-                    <View style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
-                      <View className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isSelected ? 'bg-red-500 border-red-500' : 'border-gray-300'}`}>
+                <CardContent className="p-3">
+                  <View className="flex items-center justify-between gap-3">
+                    {/* 左侧：选择框 + 单词 */}
+                    <View style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                      <View className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${isSelected ? 'bg-red-500 border-red-500' : 'border-gray-300'}`}>
                         {isSelected && (
-                          <View style={{ width: '12px', height: '12px', backgroundColor: 'white', borderRadius: '50%' }} />
+                          <View style={{ width: '10px', height: '10px', backgroundColor: 'white', borderRadius: '50%' }} />
                         )}
                       </View>
-                      <View style={{ flex: 1 }}>
-                        <View className="flex items-center gap-2">
-                          <Text className={`block text-lg font-semibold ${isSelected ? 'text-red-500' : 'text-gray-900'}`}>
-                            {error.word}
-                          </Text>
-                          {/* 发音按钮 */}
-                          <View
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              playWordSound(error.word, error.subject)
-                            }}
-                            className="cursor-pointer"
-                          >
-                            <Volume2 size={18} color={playingWord === error.word ? '#4A90D9' : '#999'} />
-                          </View>
+                      <View className="flex items-center gap-1">
+                        <Text className={`block text-base font-semibold ${isSelected ? 'text-red-500' : 'text-gray-900'}`}>
+                          {error.word}
+                        </Text>
+                        {/* 发音按钮 */}
+                        <View
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            playWordSound(error.word, error.subject)
+                          }}
+                          className="cursor-pointer"
+                        >
+                          <Volume2 size={16} color={playingWord === error.word ? '#4A90D9' : '#999'} />
                         </View>
-                        {error.subject === 'chinese' && error.pinyin && (
-                          <Text className="block text-xs text-gray-500 mt-1">
-                            {error.pinyin}
-                          </Text>
-                        )}
-                        {error.subject === 'english' && error.phonetic && (
-                          <Text className="block text-xs text-gray-500 mt-1">
-                            {error.phonetic}
-                          </Text>
-                        )}
-                        {error.subject === 'english' && error.translation && (
-                          <>
-                            {!hideTranslations && (
-                              <Text className="block text-xs text-gray-600 mt-1">
-                                {error.translation}
-                              </Text>
-                            )}
-                            {hideTranslations && (
-                              <View className="flex items-center gap-1 mt-1">
-                                {tempShowWord === error.word ? (
-                                  <>
-                                    <Text className="block text-xs text-blue-600">
-                                      {error.translation}
-                                    </Text>
-                                    <View
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        setTempShowWord(null)
-                                      }}
-                                      className="cursor-pointer"
-                                    >
-                                      <EyeOff size={12} color="#666" />
-                                    </View>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Text className="block text-xs text-gray-400 italic">
-                                      已遮盖
-                                    </Text>
-                                    <View
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        setTempShowWord(error.word)
-                                      }}
-                                      className="cursor-pointer"
-                                    >
-                                      <Eye size={12} color="#4A90D9" />
-                                    </View>
-                                  </>
-                                )}
-                              </View>
-                            )}
-                          </>
-                        )}
-                        {/* 错误次数标记 */}
-                        {errorCount > 1 && (
-                          <View className="mt-1">
-                            <Text className="block text-xs text-orange-500">
-                              错 {errorCount} 次
-                            </Text>
-                          </View>
-                        )}
                       </View>
                     </View>
-                    {isSelected && (
-                      <Trash2 size={20} color="#EF4444" />
-                    )}
+
+                    {/* 右侧：音标 + 翻译 + 图标 */}
+                    <View style={{ flex: 1, textAlign: 'right' }}>
+                      {error.subject === 'chinese' && error.pinyin && (
+                        <Text className="block text-xs text-gray-500">
+                          {error.pinyin}
+                        </Text>
+                      )}
+                      {error.subject === 'english' && error.phonetic && (
+                        <Text className="block text-xs text-gray-500">
+                          {error.phonetic}
+                        </Text>
+                      )}
+                      {error.subject === 'english' && error.translation && (
+                        <>
+                          {!hideTranslations && (
+                            <Text className="block text-xs text-gray-600">
+                              {error.translation}
+                            </Text>
+                          )}
+                          {hideTranslations && (
+                            <View className="flex items-center justify-end gap-1">
+                              {tempShowWord === error.word ? (
+                                <>
+                                  <Text className="block text-xs text-blue-600">
+                                    {error.translation}
+                                  </Text>
+                                  <View
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      setTempShowWord(null)
+                                    }}
+                                    className="cursor-pointer"
+                                  >
+                                    <EyeOff size={12} color="#666" />
+                                  </View>
+                                </>
+                              ) : (
+                                <>
+                                  <Text className="block text-xs text-gray-400 italic">
+                                    已遮盖
+                                  </Text>
+                                  <View
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      setTempShowWord(error.word)
+                                    }}
+                                    className="cursor-pointer"
+                                  >
+                                    <Eye size={12} color="#4A90D9" />
+                                  </View>
+                                </>
+                              )}
+                            </View>
+                          )}
+                        </>
+                      )}
+                      {/* 错误次数标记 */}
+                      {errorCount > 1 && (
+                        <View className="mt-1">
+                          <Text className="block text-xs text-orange-500">
+                            错 {errorCount} 次
+                          </Text>
+                        </View>
+                      )}
+                      {isSelected && (
+                        <View className="mt-1">
+                          <Trash2 size={18} color="#EF4444" />
+                        </View>
+                      )}
+                    </View>
                   </View>
                 </CardContent>
               </Card>
