@@ -3,8 +3,7 @@ import Taro from '@tarojs/taro'
 import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
-import { BookOpen, Trash2, Play, List, LayoutGrid, Calendar, Volume2, Eye, EyeOff, X } from 'lucide-react-taro'
+import { BookOpen, Trash2, Play, List, LayoutGrid, Calendar, Volume2, Eye, EyeOff, X, Type } from 'lucide-react-taro'
 
 interface DictationError {
   word: string
@@ -52,6 +51,36 @@ export default function ErrorBook() {
   const [playingWord, setPlayingWord] = useState<string | null>(null)  // 当前播放的单词
   const [tempShowWord, setTempShowWord] = useState<string | null>(null)  // 临时显示翻译的单词
 
+  /**
+   * 掌握率进度条组件
+   * @param percent 掌握百分比 (0-100)
+   * @param themeColor 主题色 (用于进度填充)
+   */
+  const MasteryProgress = ({ percent, themeColor }: { percent: number; themeColor: string }) => {
+    return (
+      <View className="w-full mt-2">
+        <View className="flex justify-between items-center mb-1">
+          <Text className="text-xs text-gray-400">掌握率</Text>
+          <Text className="text-xs font-bold" style={{ color: themeColor }}>{percent}%</Text>
+        </View>
+        {/* 进度条轨道 */}
+        <View style={{ height: '6px', width: '100%', backgroundColor: '#f3f4f6', borderRadius: '9999px', overflow: 'hidden' }}>
+          {/* 进度填充 - 带有 CSS 过渡动画 */}
+          <View
+            style={{
+              height: '100%',
+              borderRadius: '9999px',
+              width: `${percent}%`,
+              backgroundColor: themeColor,
+              boxShadow: percent > 0 ? `0 0 4px ${themeColor}40` : 'none',
+              transition: 'all 0.5s ease-in-out'
+            }}
+          />
+        </View>
+      </View>
+    )
+  }
+
   // 时间分类标签
   const timeTabs = [
     { key: 'more', label: '全部' },
@@ -95,19 +124,17 @@ export default function ErrorBook() {
     const chinese = errors.filter(e => e.subject === 'chinese').length
     const english = errors.filter(e => e.subject === 'english').length
 
-    // 计算语文掌握率（已复习次数/错误次数）
+    // 计算语文掌握率：已掌握单词数 / 总错词数
     const chineseErrors = errors.filter(e => e.subject === 'chinese')
-    const chineseMastery = chineseErrors.length > 0
-      ? chineseErrors.reduce((sum, e) => sum + ((e.reviewedCount || 0) / (e.errorCount || 1)), 0) / chineseErrors.length * 100
-      : 0
+    const chineseMasteredCount = chineseErrors.filter(e => (e.reviewedCount || 0) >= 2).length // 复习2次以上视为已掌握
+    const chineseMastery = chinese > 0 ? Math.round((chineseMasteredCount / chinese) * 100) : 0
 
-    // 计算英语掌握率（已复习次数/错误次数）
+    // 计算英语掌握率：已掌握单词数 / 总错词数
     const englishErrors = errors.filter(e => e.subject === 'english')
-    const englishMastery = englishErrors.length > 0
-      ? englishErrors.reduce((sum, e) => sum + ((e.reviewedCount || 0) / (e.errorCount || 1)), 0) / englishErrors.length * 100
-      : 0
+    const englishMasteredCount = englishErrors.filter(e => (e.reviewedCount || 0) >= 2).length // 复习2次以上视为已掌握
+    const englishMastery = english > 0 ? Math.round((englishMasteredCount / english) * 100) : 0
 
-    setStats({ total, chinese, english, chineseMastery: Math.round(chineseMastery), englishMastery: Math.round(englishMastery) })
+    setStats({ total, chinese, english, chineseMastery, englishMastery })
   }
 
   // 按时间筛选错词
@@ -427,37 +454,31 @@ export default function ErrorBook() {
       {/* 统计卡片 */}
       <Card className="mx-0 mb-4 shadow-sm">
         <CardContent className="p-4">
-          <View className="flex justify-around gap-2">
-            {/* 语文统计 */}
-            <View className="flex-1 bg-gradient-to-br from-slate-700 to-slate-900 rounded-xl p-4">
-              <View className="flex items-center gap-2 mb-2">
-                <BookOpen size={20} color="#94A3B8" />
-                <Text className="block text-sm font-semibold text-gray-100">语文</Text>
+          <View className="flex gap-4">
+            {/* 语文卡片 */}
+            <View className="flex-1 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+              <View className="flex items-center mb-2">
+                <View className="p-2 bg-slate-800 rounded-lg mr-2">
+                  <BookOpen size={16} color="#ffffff" />
+                </View>
+                <Text className="text-slate-800 font-bold">语文</Text>
               </View>
-              <Text className="block text-3xl font-bold text-white mb-2">
-                {stats.chinese}
-              </Text>
-              <View className="flex items-center gap-1">
-                <Text className="block text-xs text-gray-300">掌握率</Text>
-                <Text className="block text-xs font-bold text-white">{stats.chineseMastery}%</Text>
-              </View>
-              <Progress value={stats.chineseMastery} className="mt-1" />
+              <Text className="text-2xl font-black text-slate-900">{stats.chinese}</Text>
+              {/* 引入掌握率组件 */}
+              <MasteryProgress percent={stats.chineseMastery} themeColor="#1e293b" />
             </View>
 
-            {/* 英语统计 */}
-            <View className="flex-1 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4">
-              <View className="flex items-center gap-2 mb-2">
-                <BookOpen size={20} color="#1E90FF" />
-                <Text className="block text-sm font-semibold text-blue-700">英语</Text>
+            {/* 英语卡片 */}
+            <View className="flex-1 p-4 bg-blue-50 rounded-2xl border border-blue-100">
+              <View className="flex items-center mb-2">
+                <View className="p-2 bg-blue-500 rounded-lg mr-2">
+                  <Type size={16} color="#ffffff" />
+                </View>
+                <Text className="text-blue-600 font-bold">英语</Text>
               </View>
-              <Text className="block text-3xl font-bold text-blue-600 mb-2">
-                {stats.english}
-              </Text>
-              <View className="flex items-center gap-1">
-                <Text className="block text-xs text-blue-500">掌握率</Text>
-                <Text className="block text-xs font-bold text-blue-600">{stats.englishMastery}%</Text>
-              </View>
-              <Progress value={stats.englishMastery} className="mt-1" />
+              <Text className="text-2xl font-black text-blue-700">{stats.english}</Text>
+              {/* 引入掌握率组件 */}
+              <MasteryProgress percent={stats.englishMastery} themeColor="#3b82f6" />
             </View>
           </View>
         </CardContent>
