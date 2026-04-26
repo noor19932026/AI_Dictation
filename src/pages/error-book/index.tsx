@@ -50,6 +50,7 @@ export default function ErrorBook() {
   const [selectedTabType, setSelectedTabType] = useState<'chinese' | 'english'>('chinese')
   const [hideTranslations, setHideTranslations] = useState(false)  // 遮盖模式
   const [playingWord, setPlayingWord] = useState<string | null>(null)  // 当前播放的单词
+  const [tempShowWord, setTempShowWord] = useState<string | null>(null)  // 临时显示翻译的单词
 
   // 时间分类标签
   const timeTabs = [
@@ -428,17 +429,17 @@ export default function ErrorBook() {
         <CardContent className="p-4">
           <View className="flex justify-around gap-2">
             {/* 语文统计 */}
-            <View className="flex-1 bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-4">
+            <View className="flex-1 bg-gradient-to-br from-slate-700 to-slate-900 rounded-xl p-4">
               <View className="flex items-center gap-2 mb-2">
-                <BookOpen size={20} color="#DC143C" />
-                <Text className="block text-sm font-semibold text-red-700">语文</Text>
+                <BookOpen size={20} color="#94A3B8" />
+                <Text className="block text-sm font-semibold text-gray-100">语文</Text>
               </View>
-              <Text className="block text-3xl font-bold text-red-600 mb-2">
+              <Text className="block text-3xl font-bold text-white mb-2">
                 {stats.chinese}
               </Text>
               <View className="flex items-center gap-1">
-                <Text className="block text-xs text-red-500">掌握率</Text>
-                <Text className="block text-xs font-bold text-red-600">{stats.chineseMastery}%</Text>
+                <Text className="block text-xs text-gray-300">掌握率</Text>
+                <Text className="block text-xs font-bold text-white">{stats.chineseMastery}%</Text>
               </View>
               <Progress value={stats.chineseMastery} className="mt-1" />
             </View>
@@ -631,9 +632,37 @@ export default function ErrorBook() {
                               </Text>
                             )}
                             {hideTranslations && error.subject === 'english' && error.translation && (
-                              <Text className="block text-xs text-gray-400 mt-1 italic">
-                                已遮盖（点击显示）
-                              </Text>
+                              <View className="flex items-center gap-1 mt-1">
+                                <Text className="block text-xs text-gray-400 italic">
+                                  已遮盖
+                                </Text>
+                                <View
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    setTempShowWord(error.word)
+                                  }}
+                                  className="cursor-pointer"
+                                >
+                                  <Eye size={12} color="#4A90D9" />
+                                </View>
+                              </View>
+                            )}
+                            {/* 临时显示翻译 */}
+                            {tempShowWord === error.word && error.subject === 'english' && error.translation && (
+                              <View className="flex items-center gap-1 mt-1">
+                                <Text className="block text-xs text-blue-600">
+                                  {error.translation}
+                                </Text>
+                                <View
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    setTempShowWord(null)
+                                  }}
+                                  className="cursor-pointer"
+                                >
+                                  <EyeOff size={12} color="#666" />
+                                </View>
+                              </View>
                             )}
                             {/* 错误次数标记 */}
                             {errorCount > 1 && (
@@ -739,9 +768,37 @@ export default function ErrorBook() {
                           </Text>
                         )}
                         {hideTranslations && error.subject === 'english' && error.translation && (
-                          <Text className="block text-xs text-gray-400 mt-1 italic">
-                            已遮盖（点击显示）
-                          </Text>
+                          <View className="flex items-center gap-1 mt-1">
+                            <Text className="block text-xs text-gray-400 italic">
+                              已遮盖
+                            </Text>
+                            <View
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setTempShowWord(error.word)
+                              }}
+                              className="cursor-pointer"
+                            >
+                              <Eye size={12} color="#4A90D9" />
+                            </View>
+                          </View>
+                        )}
+                        {/* 临时显示翻译 */}
+                        {tempShowWord === error.word && error.subject === 'english' && error.translation && (
+                          <View className="flex items-center gap-1 mt-1">
+                            <Text className="block text-xs text-blue-600">
+                              {error.translation}
+                            </Text>
+                            <View
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setTempShowWord(null)
+                              }}
+                              className="cursor-pointer"
+                            >
+                              <EyeOff size={12} color="#666" />
+                            </View>
+                          </View>
                         )}
                         {/* 错误次数标记 */}
                         {errorCount > 1 && (
