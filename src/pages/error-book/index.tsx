@@ -626,43 +626,49 @@ export default function ErrorBook() {
                                 {error.phonetic}
                               </Text>
                             )}
-                            {error.subject === 'english' && !hideTranslations && error.translation && (
-                              <Text className="block text-xs text-gray-600 mt-1">
-                                {error.translation}
-                              </Text>
-                            )}
-                            {hideTranslations && error.subject === 'english' && error.translation && (
-                              <View className="flex items-center gap-1 mt-1">
-                                <Text className="block text-xs text-gray-400 italic">
-                                  已遮盖
-                                </Text>
-                                <View
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    setTempShowWord(error.word)
-                                  }}
-                                  className="cursor-pointer"
-                                >
-                                  <Eye size={12} color="#4A90D9" />
-                                </View>
-                              </View>
-                            )}
-                            {/* 临时显示翻译 */}
-                            {tempShowWord === error.word && error.subject === 'english' && error.translation && (
-                              <View className="flex items-center gap-1 mt-1">
-                                <Text className="block text-xs text-blue-600">
-                                  {error.translation}
-                                </Text>
-                                <View
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    setTempShowWord(null)
-                                  }}
-                                  className="cursor-pointer"
-                                >
-                                  <EyeOff size={12} color="#666" />
-                                </View>
-                              </View>
+                            {error.subject === 'english' && error.translation && (
+                              <>
+                                {!hideTranslations && (
+                                  <Text className="block text-xs text-gray-600 mt-1">
+                                    {error.translation}
+                                  </Text>
+                                )}
+                                {hideTranslations && (
+                                  <View className="flex items-center gap-1 mt-1">
+                                    {tempShowWord === error.word ? (
+                                      <>
+                                        <Text className="block text-xs text-blue-600">
+                                          {error.translation}
+                                        </Text>
+                                        <View
+                                          onClick={(e) => {
+                                            e.stopPropagation()
+                                            setTempShowWord(null)
+                                          }}
+                                          className="cursor-pointer"
+                                        >
+                                          <EyeOff size={12} color="#666" />
+                                        </View>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Text className="block text-xs text-gray-400 italic">
+                                          已遮盖
+                                        </Text>
+                                        <View
+                                          onClick={(e) => {
+                                            e.stopPropagation()
+                                            setTempShowWord(error.word)
+                                          }}
+                                          className="cursor-pointer"
+                                        >
+                                          <Eye size={12} color="#4A90D9" />
+                                        </View>
+                                      </>
+                                    )}
+                                  </View>
+                                )}
+                              </>
                             )}
                             {/* 错误次数标记 */}
                             {errorCount > 1 && (
@@ -762,43 +768,49 @@ export default function ErrorBook() {
                             {error.phonetic}
                           </Text>
                         )}
-                        {error.subject === 'english' && !hideTranslations && error.translation && (
-                          <Text className="block text-xs text-gray-600 mt-1">
-                            {error.translation}
-                          </Text>
-                        )}
-                        {hideTranslations && error.subject === 'english' && error.translation && (
-                          <View className="flex items-center gap-1 mt-1">
-                            <Text className="block text-xs text-gray-400 italic">
-                              已遮盖
-                            </Text>
-                            <View
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setTempShowWord(error.word)
-                              }}
-                              className="cursor-pointer"
-                            >
-                              <Eye size={12} color="#4A90D9" />
-                            </View>
-                          </View>
-                        )}
-                        {/* 临时显示翻译 */}
-                        {tempShowWord === error.word && error.subject === 'english' && error.translation && (
-                          <View className="flex items-center gap-1 mt-1">
-                            <Text className="block text-xs text-blue-600">
-                              {error.translation}
-                            </Text>
-                            <View
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setTempShowWord(null)
-                              }}
-                              className="cursor-pointer"
-                            >
-                              <EyeOff size={12} color="#666" />
-                            </View>
-                          </View>
+                        {error.subject === 'english' && error.translation && (
+                          <>
+                            {!hideTranslations && (
+                              <Text className="block text-xs text-gray-600 mt-1">
+                                {error.translation}
+                              </Text>
+                            )}
+                            {hideTranslations && (
+                              <View className="flex items-center gap-1 mt-1">
+                                {tempShowWord === error.word ? (
+                                  <>
+                                    <Text className="block text-xs text-blue-600">
+                                      {error.translation}
+                                    </Text>
+                                    <View
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        setTempShowWord(null)
+                                      }}
+                                      className="cursor-pointer"
+                                    >
+                                      <EyeOff size={12} color="#666" />
+                                    </View>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Text className="block text-xs text-gray-400 italic">
+                                      已遮盖
+                                    </Text>
+                                    <View
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+                                        setTempShowWord(error.word)
+                                      }}
+                                      className="cursor-pointer"
+                                    >
+                                      <Eye size={12} color="#4A90D9" />
+                                    </View>
+                                  </>
+                                )}
+                              </View>
+                            )}
+                          </>
                         )}
                         {/* 错误次数标记 */}
                         {errorCount > 1 && (
