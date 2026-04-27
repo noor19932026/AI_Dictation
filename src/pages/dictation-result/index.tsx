@@ -53,6 +53,13 @@ export default function DictationResult() {
   const [words, setWords] = useState<DictationWord[]>([])
   const [selectedErrors, setSelectedErrors] = useState<Set<number>>(new Set())
   const [subject, setSubject] = useState('chinese')
+  // 存储元数据（年级、上下册、教材版本、单元）
+  const [metadata, setMetadata] = useState<{
+    grade?: string
+    semester?: string
+    version?: string
+    unit?: string
+  }>({})
 
   // 页面加载时获取参数
   useEffect(() => {
@@ -96,6 +103,17 @@ export default function DictationResult() {
     // 设置 subject 状态
     setSubject(finalSubject)
     console.log('设置的 subject 状态:', finalSubject)
+
+    // 保存元数据（年级、上下册、教材版本、单元）
+    const currentUnitInfo = Taro.getStorageSync('currentUnit') || {}
+    const isCustomDictationMode = params.mode === 'custom'
+    const textbookVersion = params.version || 'pep'
+    setMetadata({
+      grade: isCustomDictationMode ? undefined : (currentUnitInfo.grade || '1'),
+      semester: isCustomDictationMode ? undefined : (currentUnitInfo.semester || 'up'),
+      version: isCustomDictationMode ? undefined : textbookVersion,
+      unit: isCustomDictationMode ? undefined : (currentUnitInfo.units || currentUnitInfo.unit || '')
+    })
 
     // 保存历史记录
     if (wordList.length > 0) {
@@ -221,13 +239,19 @@ export default function DictationResult() {
       return
     }
 
-    // 获取错词列表
+    // 获取错词列表，包含元数据
     const errorWords = words
       .filter((_, index) => selectedErrors.has(index))
       .map(word => ({
         ...word,
         subject: subject as 'chinese' | 'english', // 强制使用当前页面的subject，确保分类正确
-        addedAt: new Date().toISOString()
+        addedAt: new Date().toISOString(),
+        // 添加元数据
+        grade: metadata.grade,
+        volume: metadata.semester,
+        textbookVersion: metadata.version,
+        unit: metadata.unit,
+        paramCount: words.length
       }))
 
     console.log('准备保存的错词列表:', errorWords)
