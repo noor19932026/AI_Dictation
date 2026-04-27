@@ -3,7 +3,7 @@ import Taro from '@tarojs/taro'
 import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { BookOpen, Trash2, Play, List, LayoutGrid, Calendar, Volume2, Eye, EyeOff, X, Type } from 'lucide-react-taro'
+import { BookOpen, Trash2, Play, List, LayoutGrid, Calendar, Volume2, Eye, EyeOff, X, Type, Check } from 'lucide-react-taro'
 
 interface DictationError {
   word: string
@@ -451,30 +451,46 @@ export default function ErrorBook() {
         </View>
       </View>
 
-      {/* 统计卡片 */}
+      {/* 统计卡片 - 可点击选择科目 */}
       <Card className="mx-0 mb-4 shadow-sm">
         <CardContent className="p-4">
           <View className="flex gap-4">
-            {/* 语文卡片 */}
-            <View className="flex-1 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            {/* 语文卡片 - 可点击 */}
+            <View
+              className={`flex-1 p-4 rounded-2xl border cursor-pointer transition-all ${
+                selectedTabType === 'chinese'
+                  ? 'bg-slate-100 border-slate-400 border-2 shadow-md'
+                  : 'bg-slate-50 border-slate-100'
+              }`}
+              onClick={() => handleSubjectTabChange('chinese')}
+            >
               <View className="flex items-center mb-2">
                 <View className="p-2 bg-slate-800 rounded-lg mr-2">
                   <BookOpen size={16} color="#ffffff" />
                 </View>
                 <Text className="text-slate-800 font-bold">语文</Text>
+                {selectedTabType === 'chinese' && <Check size={14} color="#1e293b" className="ml-auto" />}
               </View>
               <Text className="text-2xl font-black text-slate-900">{stats.chinese}</Text>
               {/* 引入掌握率组件 */}
               <MasteryProgress percent={stats.chineseMastery} themeColor="#1e293b" />
             </View>
 
-            {/* 英语卡片 */}
-            <View className="flex-1 p-4 bg-blue-50 rounded-2xl border border-blue-100">
+            {/* 英语卡片 - 可点击 */}
+            <View
+              className={`flex-1 p-4 rounded-2xl border cursor-pointer transition-all ${
+                selectedTabType === 'english'
+                  ? 'bg-blue-100 border-blue-400 border-2 shadow-md'
+                  : 'bg-blue-50 border-blue-100'
+              }`}
+              onClick={() => handleSubjectTabChange('english')}
+            >
               <View className="flex items-center mb-2">
                 <View className="p-2 bg-blue-500 rounded-lg mr-2">
                   <Type size={16} color="#ffffff" />
                 </View>
                 <Text className="text-blue-600 font-bold">英语</Text>
+                {selectedTabType === 'english' && <Check size={14} color="#3b82f6" className="ml-auto" />}
               </View>
               <Text className="text-2xl font-black text-blue-700">{stats.english}</Text>
               {/* 引入掌握率组件 */}
@@ -484,30 +500,9 @@ export default function ErrorBook() {
         </CardContent>
       </Card>
 
-      {/* 科目和时间标签 */}
+      {/* 时间标签 */}
       <Card className="mx-0 mb-4 shadow-sm">
         <CardContent className="p-4">
-          {/* 科目标签 */}
-          <View style={{ display: 'flex', flexDirection: 'row', gap: '8px', marginBottom: '12px' }}>
-            <View
-              className={`px-4 py-2 rounded-full flex-1 ${selectedTabType === 'chinese' ? 'bg-green-500' : 'bg-gray-100'}`}
-              onClick={() => handleSubjectTabChange('chinese')}
-            >
-              <Text className={`text-sm ${selectedTabType === 'chinese' ? 'text-white font-semibold' : 'text-gray-600'}`}>
-                语文
-              </Text>
-            </View>
-            <View
-              className={`px-4 py-2 rounded-full flex-1 ${selectedTabType === 'english' ? 'bg-orange-500' : 'bg-gray-100'}`}
-              onClick={() => handleSubjectTabChange('english')}
-            >
-              <Text className={`text-sm ${selectedTabType === 'english' ? 'text-white font-semibold' : 'text-gray-600'}`}>
-                英语
-              </Text>
-            </View>
-          </View>
-
-          {/* 时间标签 */}
           <View style={{ display: 'flex', flexDirection: 'row', gap: '6px' }}>
             {timeTabs.map((tab) => (
               <View
