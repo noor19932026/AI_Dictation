@@ -18,8 +18,6 @@ export default function EnglishSelect() {
   const [selectedVersion, setSelectedVersion] = useState('pep')
   // 单元选择（多选）
   const [selectedUnits, setSelectedUnits] = useState<string[]>(['1'])
-  // 发音选择
-  const [selectedAccent, setSelectedAccent] = useState('us')
   // 听写个数
   const [wordCount, setWordCount] = useState([10])
   // 自选模式
@@ -101,12 +99,12 @@ export default function EnglishSelect() {
     if (isCustomMode) {
       // 自选模式：跳转到词单选择页面
       Taro.navigateTo({
-        url: `/pages/word-select/index?subject=english&grade=${gradesParam}&semester=${selectedSemester}&version=${selectedVersion}&units=${unitsParam}&type=type1&accent=${selectedAccent}`
+        url: `/pages/word-select/index?subject=english&grade=${gradesParam}&semester=${selectedSemester}&version=${selectedVersion}&units=${unitsParam}&type=type1`
       })
     } else {
       // 随机模式：跳转到听写播放页
       Taro.navigateTo({
-        url: `/pages/dictation-play/index?subject=english&grade=${gradesParam}&semester=${selectedSemester}&version=${selectedVersion}&units=${unitsParam}&type=type1&accent=${selectedAccent}&count=${wordCount[0]}`
+        url: `/pages/dictation-play/index?subject=english&grade=${gradesParam}&semester=${selectedSemester}&version=${selectedVersion}&units=${unitsParam}&type=type1&count=${wordCount[0]}`
       })
     }
   }
@@ -278,21 +276,6 @@ export default function EnglishSelect() {
           </CardContent>
         </Card>
       )}
-
-      {/* 发音选择 */}
-      <Card className="mb-6">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">选择发音</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Tabs value={selectedAccent} onValueChange={setSelectedAccent}>
-            <TabsList className="w-full">
-              <TabsTrigger value="us" className="flex-1">美式发音 (US)</TabsTrigger>
-              <TabsTrigger value="uk" className="flex-1">英式发音 (UK)</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </CardContent>
-      </Card>
 
       {/* 开始听写按钮 */}
       <Button
