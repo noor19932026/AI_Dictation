@@ -16,6 +16,11 @@ interface DictationError {
   timestamp: string
   reviewedCount?: number
   errorCount?: number
+  grade?: string           // 年级
+  volume?: string          // 上下册
+  textbookVersion?: string // 教材版本
+  unit?: string           // 单元
+  paramCount?: number     // 参数数量
 }
 
 interface ErrorRecord {
@@ -751,6 +756,48 @@ export default function ErrorBook() {
                 onClick={() => toggleSelection(globalIndex)}
               >
                 <CardContent className="p-3">
+                  {/* 顶部信息：中英文、年级、上下册、教材版本、单元、参数数量 */}
+                  <View className="mb-2 pb-2 border-b border-gray-100">
+                    <View className="flex flex-wrap items-center gap-2 text-xs">
+                      {/* 科目标签 */}
+                      <View className={`px-2 py-1 rounded ${error.subject === 'chinese' ? 'bg-slate-800 text-white' : 'bg-blue-500 text-white'}`}>
+                        <Text className="block text-white font-medium">
+                          {error.subject === 'chinese' ? '语文' : '英语'}
+                        </Text>
+                      </View>
+                      {/* 年级 */}
+                      {error.grade && (
+                        <Text className="text-gray-500">
+                          {error.grade}
+                        </Text>
+                      )}
+                      {/* 上下册 */}
+                      {error.volume && (
+                        <Text className="text-gray-500">
+                          {error.volume}
+                        </Text>
+                      )}
+                      {/* 教材版本 */}
+                      {error.textbookVersion && (
+                        <Text className="text-gray-500">
+                          {error.textbookVersion}
+                        </Text>
+                      )}
+                      {/* 单元 */}
+                      {error.unit && (
+                        <Text className="text-gray-500">
+                          {error.unit}
+                        </Text>
+                      )}
+                      {/* 参数数量 */}
+                      {error.paramCount !== undefined && error.paramCount > 0 && (
+                        <Text className="text-gray-500">
+                          {error.paramCount}词
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+
                   <View className="flex items-center justify-between gap-3">
                     {/* 左侧：选择框 + 单词 */}
                     <View style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
