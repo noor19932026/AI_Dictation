@@ -111,6 +111,28 @@ export default function EnglishSelect() {
 
   return (
     <View className="min-h-screen bg-gray-50 px-4 py-4">
+      {/* 教材版本选择 */}
+      <Card className="mb-4">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">选择教材版本</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <RadioGroup value={selectedVersion} onValueChange={setSelectedVersion}>
+            <View className="grid grid-cols-2 gap-3">
+              {versions.map((version) => (
+                <View key={version.value}>
+                  <View className={`w-full h-10 rounded-lg flex items-center justify-center cursor-pointer ${selectedVersion === version.value ? 'bg-blue-500' : 'bg-gray-100'}`} onClick={() => setSelectedVersion(version.value)}>
+                    <Text className={`text-xs ${selectedVersion === version.value ? 'text-white' : 'text-gray-700'}`}>
+                      {version.label}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </RadioGroup>
+        </CardContent>
+      </Card>
+
       {/* 年级选择 */}
       <Card className="mb-4">
         <CardHeader className="pb-3">
@@ -162,28 +184,6 @@ export default function EnglishSelect() {
               </TabsTrigger>
             </TabsList>
           </Tabs>
-        </CardContent>
-      </Card>
-
-      {/* 教材版本选择 */}
-      <Card className="mb-4">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">选择教材版本</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <RadioGroup value={selectedVersion} onValueChange={setSelectedVersion}>
-            <View className="grid grid-cols-2 gap-3">
-              {versions.map((version) => (
-                <View key={version.value}>
-                  <View className={`w-full h-10 rounded-lg flex items-center justify-center cursor-pointer ${selectedVersion === version.value ? 'bg-blue-500' : 'bg-gray-100'}`} onClick={() => setSelectedVersion(version.value)}>
-                    <Text className={`text-xs ${selectedVersion === version.value ? 'text-white' : 'text-gray-700'}`}>
-                      {version.label}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          </RadioGroup>
         </CardContent>
       </Card>
 
